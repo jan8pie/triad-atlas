@@ -38,7 +38,48 @@
 .sigs{display:grid; grid-template-columns:repeat(15,minmax(0,1fr)); gap:4px; padding:4px; background:var(--chip); border-radius:13px}
 .sigs .chip{padding:6px 2px; font-size:15px}
 .sigs .chip small{font-size:10px; letter-spacing:-.02em}
-.sigs .chip.zero{background:var(--surface)}
+.sigs .chip.zero:not([aria-pressed="true"]){background:var(--surface)}
+/* the other ways to pick a key signature (PICKER in the script): big tiles in a grid or in rows, or the circle of fifths */
+.sigs.grid,.sigs.rows{gap:6px; padding:6px}
+.sigs.grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sigs.rows{grid-template-columns:minmax(0,1.25fr) repeat(7,minmax(0,1fr))}
+.sigs .kt{display:grid; align-content:start; justify-items:start; gap:2px; padding:10px 12px 12px; text-align:left; font-size:14px}
+.kt-n{font:700 15px/1.2 var(--font-mono)}
+.kt-l{font:400 12px/1.35 var(--font-mono); opacity:.72; min-height:16px}
+.kt b{margin-top:6px; font:700 20px/1.15 var(--font-display); letter-spacing:-.01em}
+.kt-m{font-weight:500; opacity:.8}
+.sigs.grid .kt[data-v="0"]:not([aria-pressed="true"]){background:var(--surface)}
+.sigs.rows .kt{justify-items:center; text-align:center; padding:8px 6px 10px}
+.sigs.rows .kt b{margin-top:0; font-size:17px}
+.sigs.rows .kt[data-v="0"]{grid-row:span 2; align-content:center}
+.sigs.rows .kt[data-v="0"]:not([aria-pressed="true"]){background:var(--surface)}
+.kt .staff{margin:2px 0 4px}
+.kt[aria-pressed="true"] .staff,.kt[aria-pressed="true"] .st-line{fill:var(--accent-ink)}
+.sigs.circle{display:block; padding:0; background:none}
+.kcirc{position:relative; width:min(100%,470px); margin-inline:auto}
+.kcirc svg{display:block; width:100%; height:auto; overflow:visible; -webkit-user-select:none; user-select:none}
+.kc-bg{fill:var(--chip)}
+.kc-hole{fill:var(--surface)}
+.kc-seg{cursor:pointer; outline:none}
+.kc-seg path{fill:var(--btn); stroke:var(--chip); stroke-width:3; transition:fill .15s}
+.kc-seg.mi path{fill:color-mix(in srgb, var(--chip) 40%, var(--btn))}
+.kc-seg text{fill:var(--ink); font:700 22px var(--font-display); text-anchor:middle; dominant-baseline:central; pointer-events:none}
+.kc-seg.mi text{font-size:15.5px; font-weight:600}
+.kc-seg.two text{font-size:15.5px}
+.kc-seg.two.mi text{font-size:13px}
+.kc-seg:hover path{fill:color-mix(in srgb, var(--accent) 14%, var(--btn))}
+.kc-seg.pair path{fill:color-mix(in srgb, var(--accent) 28%, var(--btn))}
+.kc-seg[aria-pressed="true"] path{fill:var(--accent)}
+.kc-seg[aria-pressed="true"] text{fill:var(--accent-ink)}
+.kc-seg:focus-visible path{stroke:var(--accent)}
+.kc-cnt{fill:var(--muted); font:500 12.5px var(--font-mono); text-anchor:middle; dominant-baseline:central}
+.kc-cnt.on{fill:var(--accent); font-weight:700}
+.kc-mid{position:absolute; left:50%; top:50%; width:27%; transform:translate(-50%,-50%); text-align:center; pointer-events:none}
+.kc-mid span{display:block; margin-top:2px; font:600 12px/1.2 var(--font-mono); color:var(--muted)}
+.controls.circ{grid-template-columns:minmax(0,470px) minmax(0,1fr); align-items:center; gap:18px 34px}
+.controls.circ > .grp.wide{grid-column:auto; display:block}
+.controls.circ .side{display:grid; gap:18px; align-content:start}
+.kc-note{margin:0; color:var(--muted); font-size:14.5px; max-width:52ch; text-wrap:pretty}
 .stage{display:grid; gap:14px}
 .stage-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 16px}
 .stage-head > div{min-width:0}
@@ -74,6 +115,19 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
 }
 @media (max-width:760px){
   .sigs{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .sigs.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sigs.grid .kt-l{display:none}
+  .sigs.rows{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sigs.rows .kt[data-v="0"]{grid-column:1/-1; grid-row:auto}
+  .sigs.rows .kt{padding:6px 3px 8px}
+  .sigs.rows .kt[data-v="0"]{grid-template-columns:auto minmax(0,120px) auto; justify-content:center; align-items:center; justify-items:start; column-gap:16px; row-gap:0; text-align:left; padding:8px 12px}
+  .sigs.rows .kt[data-v="0"] .kt-n,.sigs.rows .kt[data-v="0"] .staff{grid-row:span 2}
+  .sigs.rows .kt[data-v="0"] b{grid-column:3; align-self:end}
+  .sigs.rows .kt[data-v="0"] .kt-m{grid-column:3; align-self:start}
+  .sigs.rows .kt[data-v="-1"]{grid-column-start:1}
+  .sigs.rows .kt b{font-size:15px}
+  .sigs .kt b{font-size:18px}
+  .controls.circ{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:560px){
   .ends{grid-template-columns:minmax(0,1fr)}
@@ -113,7 +167,7 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
     </div>
     <div class="panel">
       <section class="controls" aria-label="Key signature settings">
-        <div class="grp wide"><h2 class="lab">Key signature <em>(flats on the left, sharps on the right)</em></h2><div class="sigs" id="sigs" role="group" aria-label="Key signature"></div></div>
+        <div class="grp wide"><h2 class="lab">Key signature <em id="sigs-hint">(flats on the left, sharps on the right)</em></h2><div class="sigs" id="sigs" role="group" aria-label="Key signature"></div></div>
         <div class="grp"><h2 class="lab">The song ends on <em>(home note)</em></h2><div class="seg" id="homes" role="group" aria-label="Home note"></div></div>
         <div class="grp"><h2 class="lab">Labels on the neck</h2><div class="seg" id="labels" role="group" aria-label="Dot labels"></div></div>
       </section>
@@ -220,6 +274,13 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
 <script>
 // ---- Settings you can change ------------------------------------------------
 const START_SIG = 1;            // key signature shown when the page opens: 1 = one sharp, -1 = one flat, 0 = none
+// How the key signatures are laid out to pick from:
+//   'strip'  = one row, flats on the left, sharps on the right
+//   'grid'   = big tiles in three rows of five, no sharps or flats in the middle
+//   'rows'   = sharps in one row, flats in the next, lined up by count, each with a small picture of the key signature
+//   'circle' = the circle of fifths: major keys outside, minor keys inside
+// To try one without changing this line, add ?picker=grid (or rows, circle) to the page address.
+const PICKER = 'strip';
 const EASY_MAX = 3;             // practice "up to 3": key signatures with at most this many sharps or flats
 const COME_BACK = 3;            // a missed question comes back after this many other questions
 const NECK_FRETS = 12;          // frets drawn on the neck
@@ -315,7 +376,62 @@ function loadLink() {
 const saveLink = () => window.Link.set({ sig: state.sig, end: state.minor ? 'minor' : 'major', labels: state.labels });
 loadLink();
 
-$('sigs').innerHTML = Array.from({ length: 15 }, (_, i) => i - 7).map(s => {
+// the key signature picker (see PICKER at the top)
+const picker = ['strip', 'grid', 'rows', 'circle'].includes(window.Link.get('picker')) ? window.Link.get('picker') : PICKER;
+const HINTS = { strip: '(flats on the left, sharps on the right)', grid: '(flats at the top, sharps at the bottom, none in the middle)',
+  rows: '(count the sharps or flats)', circle: '(the circle of fifths: major outside, minor inside)' };
+const ALL_SIGS = Array.from({ length: 15 }, (_, i) => i - 7);
+// a key signature on a short staff, with the clef (all the same length, so they line up)
+const miniStaff = s => window.Staff.draw({ sig: s, notes: '', width: 14.6, label: countText(s) }).svg;
+// a big tile: the count, the changed notes (or a picture of the key signature), the major key and the minor key
+function tile(s, picture) {
+  const changed = signs(s).map(L => window.Keys.noteName(L, s > 0 ? 1 : -1)).join(' ');
+  return `<button type="button" class="chip kt" data-act="sig" data-v="${s}" aria-pressed="false"><span class="kt-n">${sigShort(s)}</span>`
+    + (picture ? miniStaff(s) : `<span class="kt-l">${s ? changed : lc(countText(0))}</span>`)
+    + `<b>${keyTitle(keyOf(s, false))}</b><span class="kt-m">${keyTitle(keyOf(s, true))}</span></button>`;
+}
+// the circle of fifths: 12 places, major keys outside, minor keys inside. At the bottom two key signatures share a place
+// (5♯ = 7♭, 6♯ = 6♭, 7♯ = 5♭): the sharp one sits on the outer half of the ring, the flat one on the inner half.
+function circleOfFifths() {
+  const C = 72, M = 114, O = 172;                       // radii: the hole in the middle, minor ring | major ring, outer edge
+  const pt = (r, deg) => { const a = deg * Math.PI / 180; return [(r * Math.sin(a)).toFixed(2), (-r * Math.cos(a)).toFixed(2)]; };
+  const sector = (r1, r2, a1, a2) => {
+    const [x1, y1] = pt(r2, a1), [x2, y2] = pt(r2, a2), [x3, y3] = pt(r1, a2), [x4, y4] = pt(r1, a1);
+    return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
+  };
+  let s = `<circle class="kc-bg" r="${O + 3}"/><circle class="kc-hole" r="${C - 2}"/>`;
+  for (let k = 0; k < 12; k++) {
+    const a = k * 30, here = k <= 4 ? [k] : k <= 7 ? [k, k - 12] : [k - 12], two = here.length > 1;
+    here.forEach((sig, j) => [[false, M, O], [true, C, M]].forEach(([minor, r1, r2]) => {
+      const half = (r2 - r1) / 2, lo = two && !j ? r1 + half : r1, hi = two && j ? r1 + half : r2;
+      const key = keyOf(sig, minor), [tx, ty] = pt((lo + hi) / 2, a);
+      s += `<g class="kc-seg${minor ? ' mi' : ''}${two ? ' two' : ''}" data-act="key" data-v="${sig}:${+minor}" role="button" tabindex="0" aria-pressed="false" aria-label="${keyTitle(key)}, ${countText(sig)}">`
+        + `<path d="${sector(lo, hi, a - 15, a + 15)}"/><text x="${tx}" y="${ty}">${key.name}${minor ? 'm' : ''}</text></g>`;
+    }));
+    const [cx, cy] = pt(O + 19, a);
+    s += `<text class="kc-cnt" data-sigs="${here.join(' ')}" x="${cx}" y="${cy}">${here.map(sigShort).join(' ')}</text>`;
+  }
+  return `<div class="kcirc"><svg viewBox="-200 -200 400 400" role="group" aria-label="${T('Circle of fifths')}">${s}</svg><div class="kc-mid" id="kc-mid"></div></div>`;
+}
+$('sigs').classList.add(picker);
+$('sigs-hint').textContent = T(HINTS[picker]);
+if (picker === 'grid') $('sigs').innerHTML = ALL_SIGS.map(s => tile(s, false)).join('');
+else if (picker === 'rows') $('sigs').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7].map(s => tile(s, true)).join('');
+else if (picker === 'circle') {
+  $('sigs').innerHTML = circleOfFifths();
+  // the circle on the left, the other settings and a few words on the right
+  const controls = $('sigs').closest('.controls'), side = document.createElement('div');
+  side.className = 'side';
+  controls.querySelectorAll(':scope > .grp:not(.wide)').forEach(g => side.appendChild(g));
+  side.insertAdjacentHTML('beforeend', `<p class="kc-note">${T('Each step clockwise adds a sharp, each step back adds a flat. Major keys are outside; the minor key with the same key signature sits right inside it. At the bottom two key signatures meet and sound the same (5♯ = 7♭ and so on).')}</p>`);
+  controls.classList.add('circ');
+  controls.appendChild(side);
+  $('sigs').addEventListener('keydown', e => {
+    const g = e.target.closest('.kc-seg');
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+}
+else $('sigs').innerHTML = ALL_SIGS.map(s => {
   const maj = keyOf(s, false), min = keyOf(s, true);
   return chip('sig', s, sigShort(s), `${maj.name} · ${min.name}m`).replace('class="chip"', `class="chip${s === 0 ? ' zero' : ''}"`);
 }).join('');
@@ -330,6 +446,13 @@ function renderKey() {
     const v = b.dataset.act === 'sig' ? state.sig : b.dataset.act === 'minor' ? +state.minor : b.dataset.act === 'labels' ? state.labels : null;
     if (v !== null) b.setAttribute('aria-pressed', String(String(v) === b.dataset.v));
   });
+  document.querySelectorAll('.kc-seg').forEach(g => {
+    const [s, m] = g.dataset.v.split(':').map(Number), same = s === state.sig;
+    g.setAttribute('aria-pressed', String(same && !!m === state.minor));
+    g.classList.toggle('pair', same && !!m !== state.minor);
+  });
+  document.querySelectorAll('.kc-cnt').forEach(t => t.classList.toggle('on', t.dataset.sigs.split(' ').map(Number).includes(state.sig)));
+  if ($('kc-mid')) $('kc-mid').innerHTML = miniStaff(state.sig) + `<span>${sigShort(state.sig)}</span>`;
   // title and what the signature does
   $('key-title').textContent = keyTitle(key);
   const changed = signs(state.sig);
@@ -410,10 +533,11 @@ function playScale() {
 }
 
 document.addEventListener('click', e => {
-  const b = e.target.closest('.chip[data-act]');
+  const b = e.target.closest('[data-act]');
   if (!b || !b.closest('.panel') || b.closest('#levels')) return;
   const a = b.dataset.act, v = b.dataset.v;
   if (a === 'sig') { state.sig = +v; state.chord = -1; }
+  else if (a === 'key') { const [s, m] = v.split(':'); state.sig = +s; state.minor = m === '1'; state.chord = -1; }
   else if (a === 'minor') { state.minor = v === '1'; state.chord = -1; }
   else if (a === 'labels') state.labels = v;
   renderKey();
