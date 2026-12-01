@@ -578,7 +578,6 @@ window.TRIAD_SK = {
   'Notes of the melody': 'Tóny melódie',
   'Outside the chosen position': 'Mimo zvolenej polohy',
   'Playing now': 'Práve hrá',
-  'Comes next': 'Nasleduje (pulzuje dobu vopred)',
   'Your chords, the usual chords and the scale on the neck open once you answer question 2 below, so they do not give the key away.':
     'Tvoje akordy, bežné akordy a stupnica na hmatníku sa odomknú, keď odpovieš na otázku 2 nižšie. Inak by ti vopred prezradili tóninu.',
   'Go to question 2 ↓': 'Prejsť na otázku 2 ↓',
