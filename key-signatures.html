@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Key Signatures · Triad Atlas</title>
+<meta name="description" content="How to read a key signature: the sharps or flats at the start of the staff tell you the key of a song, the scale to play and which of its chords are major or minor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23211915'/%3E%3Cpath d='M7 20.5 14 13l7-5.5' fill='none' stroke='%23BDB4A3' stroke-width='1.6'/%3E%3Ccircle cx='7' cy='20.5' r='3.6' fill='%23FF3B3B'/%3E%3Ccircle cx='14' cy='13' r='3.6' fill='%23F4ECDA'/%3E%3Ccircle cx='21' cy='7.5' r='3.6' fill='%23F4ECDA'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- site.css = the shared look. lang-sk.js = all Slovak texts. site.js = the top menu, the EN/SK switch and the light/dark button.
+     notation.js = drawing the staff and the neck, and working out keys (shared by the sheet-music pages). -->
+<link rel="stylesheet" href="site.css">
+<script src="lang-sk.js"></script>
+<script src="site.js"></script>
+<script src="notation.js"></script>
+<style>
+/* Only this page. Everything shared (staff, neck, chord buttons, questions) is in site.css. */
+.terms{margin:14px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); gap:4px 12px}
+.terms button{
+  width:100%; display:grid; grid-template-columns:26px 1fr; gap:2px 10px; align-items:baseline; text-align:left;
+  border:1px solid transparent; background:none; border-radius:12px; padding:8px 10px; cursor:pointer;
+}
+.terms button:hover{background:var(--chip)}
+.terms button[aria-pressed="true"]{background:var(--surface); border-color:var(--accent); box-shadow:var(--shadow)}
+.terms .no{grid-row:span 2; display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--chip); font:600 12px var(--font-mono)}
+.terms button[aria-pressed="true"] .no{background:var(--accent); color:var(--accent-ink)}
+.terms b{font-weight:600}
+.terms span:last-child{color:var(--muted); font-size:14px; line-height:1.45}
+.staff.hl-staff .st-line{fill:var(--accent)}
+#where .staff{max-width:780px; margin-inline:auto}
+.find{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:12px; font-size:14.5px}
+.find b{font-weight:600}
+.find .res{color:var(--muted)}
+.find .res.ok{color:var(--ink)}
+.find .res.ok::before{content:'✓ '; color:var(--c7); font-weight:700}
+.sigs{display:grid; grid-template-columns:repeat(15,minmax(0,1fr)); gap:4px; padding:4px; background:var(--chip); border-radius:13px}
+.sigs .chip{padding:6px 2px; font-size:15px}
+.sigs .chip small{font-size:10px; letter-spacing:-.02em}
+.sigs .chip.zero{background:var(--surface)}
+.stage{display:grid; gap:14px}
+.stage-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 16px}
+.stage-head > div{min-width:0}
+.stage-head h2{font:700 clamp(26px,4vw,38px)/1.1 var(--font-display); letter-spacing:-.02em}
+.now{margin:6px 0 0; color:var(--muted); font-size:15px; max-width:72ch}
+.now b{color:var(--ink); font-weight:600}
+.play{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.btn.main{background:var(--accent); color:var(--accent-ink)}
+.sub{font:700 20px/1.2 var(--font-display); letter-spacing:-.01em; margin-top:6px}
+.sum{margin:0; color:var(--muted); font-size:14.5px}
+.sum b{color:var(--ink); font-weight:600}
+.links{display:flex; flex-wrap:wrap; gap:8px}
+a.btn{display:inline-flex; align-items:center; text-decoration:none}
+.tricks{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+.trick{display:grid; gap:8px; align-content:start}
+.trick h3{font:700 18px/1.25 var(--font-display); letter-spacing:-.01em}
+.trick p{margin:0; color:var(--muted); font-size:14.5px; text-wrap:pretty}
+.trick.sh .st-key path:last-child,.trick.fl .st-key path:nth-last-child(2){fill:var(--root)}
+.note{margin:0; max-width:78ch; font-size:15px; text-wrap:pretty}
+.box{background:var(--chip); border-radius:14px; padding:14px 16px; max-width:84ch}
+.box p{margin:0; font-size:14.5px}
+.box p + p{margin-top:8px}
+.quiz{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:18px; align-items:center}
+.quiz:has(> .paper[hidden]){grid-template-columns:minmax(0,1fr)}
+.quiz-foot{display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px}
+.score{font:500 13px/1.2 var(--font-mono); color:var(--muted)}
+.ends{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+.ends figure{margin:0; display:grid; gap:6px}
+.ends figcaption{font-size:14.5px; color:var(--muted)}
+.ends figcaption b{color:var(--ink)}
+@media (max-width:900px){
+  .quiz,.tricks{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .sigs{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .ends{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+
+<main class="sheet">
+  <header class="hero">
+    <p class="eyebrow">Sheet music: only what you need</p>
+    <h1>Key Signatures</h1>
+    <p class="intro">The sharps (♯) or flats (♭) right after the clef, at the start of every line of music, are the key signature. They tell you which notes are raised or lowered all the way through, and so they tell you the key of the song: the scale to play over it and which of its chords are major and which minor. You do not need to read every note for this. Count the signs, look at the last note, and you know where you are.</p>
+  </header>
+
+  <!-- 1. Where to look -->
+  <section class="part" aria-labelledby="part-where">
+    <div class="part-head">
+      <h2 id="part-where">Where to look</h2>
+      <p>Every line of music starts the same way. Tap a part of the staff, or a name in the list, to see which is which.</p>
+    </div>
+    <div>
+      <div class="paper" id="where"></div>
+      <div class="find" id="find">
+        <b id="find-q"></b>
+        <span class="res" id="find-res" aria-live="polite"></span>
+      </div>
+      <ol class="terms" id="terms"></ol>
+    </div>
+  </section>
+
+  <!-- 2. Every key signature -->
+  <section class="part" aria-labelledby="part-all">
+    <div class="part-head">
+      <h2 id="part-all">Every key signature</h2>
+      <p>Pick what you see after the clef. You get the two keys that share it, their scale on the staff and on the neck, and the seven chords a song in that key is made of.</p>
+    </div>
+    <div class="panel">
+      <section class="controls" aria-label="Key signature settings">
+        <div class="grp wide"><h2 class="lab">Key signature <em>(flats on the left, sharps on the right)</em></h2><div class="sigs" id="sigs" role="group" aria-label="Key signature"></div></div>
+        <div class="grp"><h2 class="lab">The song ends on <em>(home note)</em></h2><div class="seg" id="homes" role="group" aria-label="Home note"></div></div>
+        <div class="grp"><h2 class="lab">Labels on the neck</h2><div class="seg" id="labels" role="group" aria-label="Dot labels"></div></div>
+      </section>
+    </div>
+    <div class="stage">
+      <div class="stage-head">
+        <div>
+          <h2 id="key-title"></h2>
+          <p class="now" id="key-now" aria-live="polite"></p>
+        </div>
+        <div class="play">
+          <button type="button" class="btn main" id="play-scale">▶ Play the scale</button>
+          <button type="button" class="btn" id="copy-link">Copy link</button>
+        </div>
+      </div>
+      <div class="paper" id="scale-staff"></div>
+      <h3 class="sub" id="chords-title"></h3>
+      <p class="sum" id="chords-note"></p>
+      <div class="paper" id="chord-staff"></div>
+      <div class="kchords" id="chords" role="group" aria-label="Chords of the key"></div>
+      <p class="sum" id="chords-sum"></p>
+      <div class="neck-wrap" id="neck"></div>
+      <ul class="legend">
+        <li><span class="sw root"></span>The home note, or the root of the chosen chord</li>
+        <li><span class="sw scl"></span>Other notes of the scale</li>
+        <li><span class="sw tri"></span>3 and 5 of the chosen chord</li>
+        <li><span class="sw c3"></span>♭3: minor third</li>
+        <li><span class="sw c5"></span>♭5: diminished fifth</li>
+      </ul>
+      <div class="links">
+        <a class="btn" id="to-key" href="harmonized-scale.html">These chords on three strings: Chords of a key →</a>
+        <a class="btn" id="to-prog" href="progressions.html">Play them in a progression →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Two tricks -->
+  <section class="part" aria-labelledby="part-tricks">
+    <div class="part-head">
+      <h2 id="part-tricks">Read it in two seconds</h2>
+      <p>There is no need to learn fifteen key signatures by heart. Two rules and one exception are enough.</p>
+    </div>
+    <div class="tricks">
+      <div class="trick sh">
+        <div class="paper" id="trick-sharp"></div>
+        <h3>Sharps: one fret above the last sharp</h3>
+        <p>The last sharp (red) is G♯. One fret higher is A, so the key is A major. The last sharp is always the 7th note of the major key.</p>
+      </div>
+      <div class="trick fl">
+        <div class="paper" id="trick-flat"></div>
+        <h3>Flats: the second-to-last flat</h3>
+        <p>Of B♭ E♭ A♭, the second-to-last is E♭ (red), so the key is E♭ major. Only one flat? That is F major, the one to learn by heart.</p>
+      </div>
+      <div class="trick">
+        <div class="paper" id="trick-minor"></div>
+        <h3>Minor: three frets lower</h3>
+        <p>The minor key with the same signature starts three frets (a minor third) below the major key: G, F♯, F, E. So one sharp is G major or E minor. It is also the 6th note of the major scale.</p>
+      </div>
+    </div>
+    <p class="note" id="order-note"></p>
+    <div class="quiz" id="quiz-tricks"></div>
+  </section>
+
+  <!-- 4. Major or minor -->
+  <section class="part" aria-labelledby="part-end">
+    <div class="part-head">
+      <h2 id="part-end">Major or minor? Look at the last note</h2>
+      <p>Every key signature fits two keys: a major key and its relative minor, like G major and E minor. They share all seven notes and all seven chords, so you already know which chords are major and which minor. What differs is home: the note and the chord the song keeps coming back to, and almost always ends on.</p>
+    </div>
+    <div class="ends">
+      <figure><div class="paper" id="end-major"></div><figcaption id="end-major-cap"></figcaption></figure>
+      <figure><div class="paper" id="end-minor"></div><figcaption id="end-minor-cap"></figcaption></figure>
+    </div>
+    <p class="note">To name the last note: from the bottom up, the lines are E G B D F and the spaces between them F A C E. Notes below or above the five lines get short extra lines of their own (ledger lines). Tap a note to hear it.</p>
+    <div class="ends">
+      <figure><div class="paper" id="lines"></div><figcaption>Lines: E G B D F</figcaption></figure>
+      <figure><div class="paper" id="spaces"></div><figcaption>Spaces: F A C E</figcaption></figure>
+    </div>
+    <div class="box">
+      <p id="clue"></p>
+      <p>G major and E minor are called relative keys: they share one key signature.</p>
+    </div>
+    <div class="quiz" id="quiz-end"></div>
+    <div class="links"><a class="btn" href="melody-to-chords.html">Try it on a whole song: From melody to chords →</a></div>
+  </section>
+
+  <!-- 5. Practice -->
+  <section class="part" aria-labelledby="part-quiz">
+    <div class="part-head">
+      <h2 id="part-quiz">Practise</h2>
+      <p>Mixed questions, one at a time. Answer first, then read why. A question you miss comes back a few questions later.</p>
+    </div>
+    <div class="panel">
+      <section class="controls" aria-label="Practice settings">
+        <div class="grp"><h2 class="lab">Key signatures</h2><div class="seg" id="levels" role="group" aria-label="Key signatures in the questions"></div></div>
+      </section>
+    </div>
+    <div class="quiz" id="quiz-all"></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+// ---- Settings you can change ------------------------------------------------
+const START_SIG = 1;            // key signature shown when the page opens: 1 = one sharp, -1 = one flat, 0 = none
+const EASY_MAX = 3;             // practice "up to 3": key signatures with at most this many sharps or flats
+const COME_BACK = 3;            // a missed question comes back after this many other questions
+const NECK_FRETS = 12;          // frets drawn on the neck
+const SCALE_GAP = 0.3;          // seconds between two notes when the scale plays
+// The music in "Where to look" (how notes are written: see the top of notation.js)
+const EXAMPLE = { sig: 1, time: [4, 4], notes: 'D5 B4 G4 B4 | A4 F4 D4h | G4w' };
+// Short endings for the questions "which key is it in?": scale steps counted from the home note (0 = home,
+// -1 = the step below it), one bar, then the home note. Add a line for more variety.
+const ENDINGS = [[4, 3, 1, -1], [2, 4, 1, -1], [4, 2, 1, 1], [2, 1, -1, -3]];
+// What the parts of the staff are called (the numbers in the list)
+const PARTS = [
+  { id: 'staff', name: 'Staff', text: 'The five lines. The higher a note sits, the higher it sounds.' },
+  { id: 'clef',  name: 'Treble clef (G clef)', text: 'Its curl wraps around the second line, the note G. Guitar music always uses it.' },
+  { id: 'key',   name: 'Key signature', text: 'The sharps or flats right after the clef. They count for the whole song and are repeated on every line.' },
+  { id: 'time',  name: 'Time signature', text: '4/4 means four beats in a bar, one for each quarter note. It is written only once, at the start.' },
+  { id: 'bar',   name: 'Bar line', text: 'Splits the music into bars (measures) of equal length. The double line at the end means the end.' },
+  { id: 'note',  name: 'Notes', text: 'A filled head with a stem is a quarter note: one beat. An open head is a half note (two beats), without a stem a whole note (four beats).' }
+];
+// -----------------------------------------------------------------------------
+
+const $ = id => document.getElementById(id);
+const { keyOf, signs, sigAcc, showName, chordHTML, chordPitches, mod, LETTERS } = window.Keys;
+const sk = window.LANG === 'sk';
+const keyTitle = k => T('{root} {name}', { root: k.name, name: T(k.minor ? 'key:minor' : 'key:major').replace('key:', '') });
+// "2 sharps", "1 flat" (Slovak has three forms: 1 krížik, 2 krížiky, 5 krížikov)
+const WORDS = { 'sharps:1': '{n} sharp', 'sharps:2': '{n} sharps', 'sharps:5': '{n} sharps', 'flats:1': '{n} flat', 'flats:2': '{n} flats', 'flats:5': '{n} flats' };
+function countText(sig) {
+  const n = Math.abs(sig);
+  if (!n) return T('No sharps or flats');
+  const k = (sig > 0 ? 'sharps:' : 'flats:') + (n === 1 ? 1 : n < 5 ? 2 : 5);
+  const s = T(k, { n });
+  return s === k ? WORDS[k].replace('{n}', n) : s;
+}
+const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+const signList = sig => signs(sig).map(L => showName(L, sig > 0 ? 1 : -1, true)).join(' ');
+const sigShort = sig => sig === 0 ? '0' : Math.abs(sig) + (sig > 0 ? '♯' : '♭');
+const linkName = n => n.L + (n.a > 0 ? '#' : n.a < 0 ? 'b' : '');
+// written note to sounding pitch: guitar music is written one octave higher than it sounds
+const sounding = midi => midi - 12;
+const playNote = midi => window.Sound.notes([sounding(midi)], { dur: 1.4 });
+// how wide a staff can be, in staff gaps: about 12 pixels per gap on big screens, 8 on phones
+const gapsFor = (el, most) => Math.min(most || 200, Math.max(28, el.clientWidth / (el.clientWidth < 600 ? 8 : 12)));
+const chip = (act, v, label, sub) =>
+  `<button type="button" class="chip" data-act="${act}" data-v="${v}" aria-pressed="false">${label}${sub ? `<small>${sub}</small>` : ''}</button>`;
+
+// Notes of a key, written on the staff from the home note up: letters and octaves (the key signature adds the sharps and flats).
+// steps = scale steps counted from the home note (0 = home, 7 = one octave higher). The home note sits in the 4th octave
+// (B in the 3rd), so the notes stay on or near the five lines.
+function written(key, steps) {
+  const L0 = LETTERS.indexOf(key.home.L), oct0 = key.home.L === 'B' ? 3 : 4;
+  return steps.map(st => { const li = L0 + st, L = LETTERS[mod(li, 7)]; return L + (oct0 + Math.floor(li / 7)); });
+}
+
+// ---- 1. Where to look -----------------------------------------------------------
+let wherePart = null, found = false, whereEvents = [];
+function drawWhere() {
+  const r = window.Staff.draw({ sig: EXAMPLE.sig, time: EXAMPLE.time, notes: EXAMPLE.notes, width: gapsFor($('where'), 50), perLine: 4, parts: true,
+    label: T('A line of music: staff, treble clef, key signature, time signature, bar lines and notes') });
+  whereEvents = r.events;
+  $('where').innerHTML = r.svg;
+  $('where').querySelector('svg').classList.add('click');
+  showPart(wherePart);
+}
+function showPart(id) {
+  wherePart = id;
+  const svg = $('where').querySelector('svg');
+  svg.classList.toggle('hl-staff', id === 'staff');
+  svg.querySelectorAll('[data-part]').forEach(g => g.classList.toggle('hl', g.dataset.part === id));
+  svg.querySelectorAll('.st-n').forEach(g => g.classList.toggle('on', id === 'note'));
+  document.querySelectorAll('#terms [data-part]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.part === id)));
+  if (id === 'key' && !found) { found = true; }
+  $('find-res').className = 'res' + (found ? ' ok' : '');
+  $('find-res').textContent = found ? T('That is the key signature: one sharp, F♯.') : id ? T('That is not it yet. Look right after the clef.') : '';
+}
+$('terms').innerHTML = PARTS.map((p, i) => `<li><button type="button" data-part="${p.id}" aria-pressed="false"><span class="no">${i + 1}</span><b>${T('part:' + p.name).replace('part:', '')}</b><span>${T(p.text)}</span></button></li>`).join('');
+$('find-q').textContent = T('Find the key signature: tap it on the staff.');
+$('where').addEventListener('click', e => {
+  const n = e.target.closest('.st-n');
+  if (n) { const ev = whereEvents[+n.dataset.i]; if (ev) playNote(ev.keys[0].midi); showPart('note'); return; }
+  const p = e.target.closest('[data-part]');
+  showPart(p ? p.dataset.part : 'staff');
+});
+$('terms').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) showPart(b.dataset.part); });
+
+// ---- 2. Every key signature -------------------------------------------------------
+const state = { sig: START_SIG, minor: false, labels: 'notes', chord: -1 };
+function loadLink() {
+  const sig = window.Link.get('sig'), end = window.Link.get('end'), labels = window.Link.get('labels');
+  if (sig !== null && /^-?\d$/.test(sig) && Math.abs(+sig) <= 7) state.sig = +sig;
+  if (end === 'minor' || end === 'major') state.minor = end === 'minor';
+  if (labels === 'notes' || labels === 'steps') state.labels = labels;
+}
+const saveLink = () => window.Link.set({ sig: state.sig, end: state.minor ? 'minor' : 'major', labels: state.labels });
+loadLink();
+
+$('sigs').innerHTML = Array.from({ length: 15 }, (_, i) => i - 7).map(s => {
+  const maj = keyOf(s, false), min = keyOf(s, true);
+  return chip('sig', s, sigShort(s), `${maj.name} · ${min.name}m`).replace('class="chip"', `class="chip${s === 0 ? ' zero' : ''}"`);
+}).join('');
+$('labels').innerHTML = chip('labels', 'notes', T('Notes'), 'C · E · G') + chip('labels', 'steps', T('Steps'), T('1 to 7'));
+
+let scaleEvents = [], chordEvents = [];
+function renderKey() {
+  const key = keyOf(state.sig, state.minor), other = keyOf(state.sig, !state.minor);
+  const word = m => T(m ? 'key:minor' : 'key:major').replace('key:', '');
+  $('homes').innerHTML = chip('minor', 0, keyOf(state.sig, false).home.name, word(false)) + chip('minor', 1, keyOf(state.sig, true).home.name, word(true));
+  document.querySelectorAll('.chip[data-act]').forEach(b => {
+    const v = b.dataset.act === 'sig' ? state.sig : b.dataset.act === 'minor' ? +state.minor : b.dataset.act === 'labels' ? state.labels : null;
+    if (v !== null) b.setAttribute('aria-pressed', String(String(v) === b.dataset.v));
+  });
+  // title and what the signature does
+  $('key-title').textContent = keyTitle(key);
+  const changed = signs(state.sig);
+  $('key-now').innerHTML = (state.sig === 0
+    ? T('No sharps or flats: the song uses only the natural notes C D E F G A B.')
+    : T('{count}: {list}. Every {letters} in the song is played that way, on every line and in every octave, unless a sign right in front of a note says otherwise.',
+        { count: countText(state.sig), list: `<b>${signList(state.sig)}</b>`, letters: changed.join(', ') }))
+    + ' ' + T('The same key signature also fits {other}: same notes, same chords, a different home.', { other: `<b>${keyTitle(other)}</b>` });
+  // the scale on the staff: the notes changed by the key signature stand out, the home notes are red
+  const small = $('scale-staff').clientWidth < 600;           // on a phone: two lines of four notes
+  const notes = written(key, [0, 1, 2, 3, 4, 5, 6, 7]).map((n, i) => (small && i === 4 ? '/ ' : '') + n + 'w').join(' ');
+  const r = window.Staff.draw({ sig: state.sig, notes, width: gapsFor($('scale-staff'), 78), perLine: small ? 1 : 9,
+    below: ev => ev.keys[0].name, label: T('The {key} scale on the staff', { key: keyTitle(key) }) });
+  scaleEvents = r.events;
+  $('scale-staff').innerHTML = r.svg;
+  $('scale-staff').querySelector('svg').classList.add('click');
+  r.events.forEach(ev => {
+    const g = $('scale-staff').querySelector(`.st-n[data-i="${ev.i}"]`), k = ev.keys[0];
+    if (k.a !== 0) g.classList.add('on');
+    if (k.L === key.home.L) g.classList.add('home');
+  });
+  // the seven chords: stacked on the staff (every other note), and as buttons
+  $('chords-title').textContent = T('The chords of {key}', { key: keyTitle(key) });
+  $('chords-note').textContent = T('Each chord takes every other note of the scale: 1 · 3 · 5, then 2 · 4 · 6, and so on. Tap a chord to hear it and see its notes on the neck.');
+  const triads = key.chords.filter(c => !c.extra).map(c => {
+    const [a, b, d] = written(key, [c.d, c.d + 2, c.d + 4]);
+    return (small && c.d === 4 ? '/ ' : '') + `[${a},${b},${d}]w`;
+  }).join(' ');
+  const rc = window.Staff.draw({ sig: state.sig, notes: triads, width: gapsFor($('chord-staff'), 70), perLine: small ? 1 : 9,
+    above: ev => key.chords[ev.i].name, below: ev => key.chords[ev.i].numeral, label: T('The chords of {key}', { key: keyTitle(key) }) });
+  chordEvents = rc.events;
+  $('chord-staff').innerHTML = rc.svg;
+  $('chord-staff').querySelector('svg').classList.add('click');
+  if (state.chord >= key.chords.length) state.chord = -1;
+  $('chords').style.setProperty('--n', key.chords.length);
+  $('chords').innerHTML = key.chords.map((c, i) => `<button type="button" class="kc${c.extra ? ' extra' : ''}" data-chord="${i}" aria-pressed="${i === state.chord}">`
+    + `<span class="roman">${c.numeral}</span><span class="cname">${chordHTML(c)}</span><small>${c.extra ? T('often in minor') : T(c.q === 'maj' ? 'major' : c.q === 'min' ? 'minor' : 'diminished')}</small></button>`).join('');
+  $('chord-staff').querySelectorAll('.st-n').forEach(g => g.classList.toggle('on', +g.dataset.i === state.chord));
+  const of = q => key.chords.filter(c => c.q === q && !c.extra).map(c => c.name).join(' ');
+  $('chords-sum').innerHTML = T('Major: {maj}. Minor: {min}. Diminished: {dim} (rare in simple songs).', { maj: `<b>${of('maj')}</b>`, min: `<b>${of('min')}</b>`, dim: `<b>${of('dim')}</b>` })
+    + (key.minor ? ' ' + T('Minor songs often turn the v chord into a major V ({chord}) by raising the 7th note: {note}.',
+      { chord: `<b>${key.chords[7].name}</b>`, note: showName(key.chords[7].third.L, key.chords[7].third.a, true) }) : '');
+  renderNeck(key);
+  // links to the other pages, with this key
+  const q = `?key=${encodeURIComponent(linkName(key.home))}&scale=${key.minor ? 'minor' : 'major'}`;
+  $('to-key').href = 'harmonized-scale.html' + q;
+  $('to-prog').href = 'progressions.html' + q;
+}
+function renderNeck(key) {
+  const ch = state.chord >= 0 ? key.chords[state.chord] : null;
+  const marks = [];
+  key.notes.forEach(n => window.Neck.placesOf(n.pc, NECK_FRETS).forEach(p => {
+    let cls = n === key.home ? 'root' : '';
+    if (ch) {
+      const t = ch.pcs.indexOf(n.pc);
+      cls = t === 0 ? 'root' : t === 1 ? (ch.q === 'maj' ? 'tri' : 'c3') : t === 2 ? (ch.q === 'dim' ? 'c5' : 'tri') : 'dim';
+    }
+    marks.push({ s: p.s, f: p.f, cls, txt: state.labels === 'notes' ? n.name : n.deg });
+  }));
+  // the raised 7th of the major V chord in minor is not a scale note: show it only with that chord
+  if (ch && ch.extra) window.Neck.placesOf(ch.pcs[1], NECK_FRETS).forEach(p => marks.push({ s: p.s, f: p.f, cls: 'tri',
+    txt: state.labels === 'notes' ? window.Keys.noteName(ch.third.L, ch.third.a) : '7' }));
+  $('neck').innerHTML = window.Neck.svg(marks, { frets: NECK_FRETS,
+    label: ch ? T('The {key} scale on the neck, with the notes of {chord}', { key: keyTitle(key), chord: ch.name }) : T('The {key} scale on the neck', { key: keyTitle(key) }) });
+}
+
+let playing = [];
+function playScale() {
+  playing.forEach(clearTimeout); playing = [];
+  if (!window.Sound.ready()) return;
+  scaleEvents.forEach((ev, i) => {
+    window.Sound.notes([sounding(ev.keys[0].midi)], { dur: 0.9, wait: i * SCALE_GAP });
+    playing.push(setTimeout(() => {
+      $('scale-staff').querySelectorAll('.st-n').forEach(g => g.classList.toggle('now', +g.dataset.i === i));
+    }, i * SCALE_GAP * 1000 + 30));
+  });
+  playing.push(setTimeout(() => $('scale-staff').querySelectorAll('.st-n').forEach(g => g.classList.remove('now')), scaleEvents.length * SCALE_GAP * 1000 + 300));
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.chip[data-act]');
+  if (!b || !b.closest('.panel') || b.closest('#levels')) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'sig') { state.sig = +v; state.chord = -1; }
+  else if (a === 'minor') { state.minor = v === '1'; state.chord = -1; }
+  else if (a === 'labels') state.labels = v;
+  renderKey();
+  saveLink();
+});
+$('chords').addEventListener('click', e => {
+  const b = e.target.closest('[data-chord]');
+  if (!b) return;
+  const i = +b.dataset.chord, key = keyOf(state.sig, state.minor);
+  window.Sound.notes(chordPitches(key.chords[i]), { gap: 0.035 });
+  state.chord = state.chord === i ? -1 : i;
+  renderKey();
+});
+$('chord-staff').addEventListener('click', e => {
+  const n = e.target.closest('.st-n');
+  if (!n) return;
+  const key = keyOf(state.sig, state.minor), i = +n.dataset.i;
+  window.Sound.notes(chordPitches(key.chords[i]), { gap: 0.035 });
+  state.chord = i;
+  renderKey();
+});
+$('scale-staff').addEventListener('click', e => {
+  const n = e.target.closest('.st-n');
+  if (n && scaleEvents[+n.dataset.i]) playNote(scaleEvents[+n.dataset.i].keys[0].midi);
+});
+$('play-scale').addEventListener('click', playScale);
+$('copy-link').addEventListener('click', () => { saveLink(); window.Link.copy($('copy-link')); });
+
+// ---- 3. The tricks, and 4. the endings -------------------------------------------------
+function drawSmall(el, o) {
+  const r = window.Staff.draw(Object.assign({ width: gapsFor(el, 40), perLine: 9 }, o));
+  el.innerHTML = r.svg;
+  return r;
+}
+function drawExamples() {
+  drawSmall($('trick-sharp'), { sig: 3, notes: '', label: T('Three sharps: F♯ C♯ G♯') });
+  drawSmall($('trick-flat'), { sig: -3, notes: '', label: T('Three flats: B♭ E♭ A♭') });
+  drawSmall($('trick-minor'), { sig: 1, notes: 'G4h E4h', below: ev => ev.i === 0 ? T('G major') : T('E minor'), label: T('One sharp: G major or E minor') });
+  $('trick-minor').querySelectorAll('.st-n').forEach(g => g.classList.add(g.dataset.i === '0' ? 'on' : 'home'));
+  // two endings with one sharp: on G and on E
+  [['end-major', 'B4 D5 A4 F4 | G4w', 'G'], ['end-minor', 'G4 B4 A4 F4 | E4w', 'E']].forEach(([id, notes]) => {
+    const r = drawSmall($(id), { sig: 1, notes, width: gapsFor($(id), 34), below: ev => ev.i === 4 ? ev.keys[0].name : '' });
+    $(id).querySelector('.st-n[data-i="4"]').classList.add('home');
+    $(id).querySelector('svg').classList.add('click');
+    $(id).onclick = e => { const n = e.target.closest('.st-n'); if (n) playNote(r.events[+n.dataset.i].keys[0].midi); };
+  });
+  $('end-major-cap').innerHTML = T('One sharp, ends on {note}: {key}.', { note: '<b>G</b>', key: `<b>${T('G major')}</b>` });
+  $('end-minor-cap').innerHTML = T('One sharp, ends on {note}: {key}.', { note: '<b>E</b>', key: `<b>${T('E minor')}</b>` });
+  [['lines', 'E4w G4w B4w D5w F5w'], ['spaces', 'F4w A4w C5w E5w']].forEach(([id, notes]) => {
+    const r = drawSmall($(id), { notes, width: gapsFor($(id), 34), below: ev => ev.keys[0].name });
+    $(id).querySelector('svg').classList.add('click');
+    $(id).onclick = e => { const n = e.target.closest('.st-n'); if (n) playNote(r.events[+n.dataset.i].keys[0].midi); };
+  });
+}
+$('order-note').innerHTML = T('The signs always come in the same order. Sharps: {sharps}. Flats are the same row backwards: {flats}. So three sharps are always F♯ C♯ G♯, and three flats B♭ E♭ A♭.',
+  { sharps: '<b>F C G D A E B</b>', flats: '<b>B E A D G C F</b>' });
+$('clue').innerHTML = T('A clue for minor: in a minor song the 7th note of the scale is often raised by a sign right in front of it, for example D♯ in E minor, G♯ in A minor or C♯ in D minor. That sign then also makes the V chord major: B instead of Bm in E minor.');
+
+// ---- 5. Questions ---------------------------------------------------------------------
+// type: 'major' (which major key?), 'minor' (which minor key?), 'end' (which key, from the last note), 'count' (how many sharps or flats?)
+function whyMajor(sig) {
+  const k = keyOf(sig, false);
+  if (sig === 0) return T('No sharps and no flats: C major (or A minor).');
+  if (sig === -1) return T('One flat (B♭) is F major. This one you learn by heart.');
+  if (sig > 0) {
+    const last = signs(sig)[sig - 1];
+    return T('The last sharp is {last}. One fret higher is {home}, so the key is {key}.', { last: showName(last, 1, true), home: k.home.name, key: `<b>${keyTitle(k)}</b>` });
+  }
+  const fl = signs(sig);
+  return T('The second-to-last flat is {flat}, so the key is {key}.', { flat: showName(fl[fl.length - 2], -1, true), key: `<b>${keyTitle(k)}</b>` });
+}
+function whyMinor(sig) {
+  const maj = keyOf(sig, false), min = keyOf(sig, true);
+  return T('{count} is {major}. Three frets lower is {home}: {minor}.', { count: countText(sig), countLc: lc(countText(sig)), major: keyTitle(maj), home: min.home.name, minor: `<b>${keyTitle(min)}</b>` });
+}
+function pickOthers(sig, n, fn, level) {
+  const near = [1, -1, 2, -2, 3, -3, 4, -4].map(d => sig + d).filter(s => Math.abs(s) <= level && s !== sig);
+  const seen = new Set([fn(sig)]), out = [];
+  for (const s of window.Ask.shuffle(near.slice(0, 5)).concat(near)) {
+    const v = fn(s);
+    if (!seen.has(v)) { seen.add(v); out.push(v); }
+    if (out.length === n) break;
+  }
+  return out;
+}
+function question(type, sig, level) {
+  const maj = keyOf(sig, false), min = keyOf(sig, true);
+  const opts = (right, others) => window.Ask.shuffle([{ label: right, ok: true }, ...others.map(label => ({ label }))]);
+  if (type === 'major') return { staff: { sig, notes: '' }, q: T('Which major key has this key signature?'),
+    options: opts(keyTitle(maj), pickOthers(sig, 3, s => keyTitle(keyOf(s, false)), level)), why: whyMajor(sig) };
+  if (type === 'minor') {
+    const parallel = T('{root} {name}', { root: maj.home.name, name: T('key:minor').replace('key:', '') });
+    const others = [...new Set([parallel].concat(pickOthers(sig, 4, s => keyTitle(keyOf(s, true)), level)))].filter(v => v !== keyTitle(min)).slice(0, 3);
+    return { staff: { sig, notes: '' }, q: T('And which minor key has the same key signature?'), options: opts(keyTitle(min), others), why: whyMinor(sig) };
+  }
+  if (type === 'end') {
+    const minor = Math.random() < 0.5, key = minor ? min : maj, other = minor ? maj : min;
+    const steps = ENDINGS[Math.floor(Math.random() * ENDINGS.length)];
+    const notes = written(key, steps).join(' ') + ' | ' + written(key, [0])[0] + 'w';
+    const others = pickOthers(sig, 2, s => keyTitle(keyOf(s, minor)), level);
+    return { staff: { sig, notes, last: true }, q: T('A song ends like this. Which key is it in?'),
+      options: opts(keyTitle(key), [keyTitle(other)].concat(others)),
+      why: T('It ends on {note}, the home note of {key}. {count} fits {a} or {b}: the last note decides.',
+        { note: `<b>${key.home.name}</b>`, key: `<b>${keyTitle(key)}</b>`, count: countText(sig), countLc: lc(countText(sig)), a: keyTitle(maj), b: keyTitle(min) }) };
+  }
+  // count
+  const minor = Math.random() < 0.35, key = minor ? min : maj;
+  const near = [sig, sig + 1, sig - 1, sig + 2, sig - 2, -sig].filter((s, i, a) => Math.abs(s) <= 7 && a.indexOf(s) === i);
+  const choice = window.Ask.shuffle(near.slice(1)).slice(0, 3);
+  return { staff: null, q: T('How many sharps or flats does {key} have?', { key: `<b>${keyTitle(key)}</b>` }),
+    options: window.Ask.shuffle([{ label: sigShort(sig), ok: true }, ...choice.map(s => ({ label: sigShort(s) }))]),
+    why: T('{key}: {count}', { key: keyTitle(key), count: lc(countText(sig)) }) + (sig ? `, ${signList(sig)}.` : '.'), after: { sig, notes: '' } };
+}
+
+// A quiz in a box: types = the kinds of questions it mixes; withLevel = it follows the "Key signatures" setting.
+function makeQuiz(el, types, withLevel) {
+  const st = { n: 0, right: 0, asked: 0, missed: [], last: null };
+  el.innerHTML = '<div class="paper"></div><div><div class="qa"></div><div class="quiz-foot"><button type="button" class="btn" hidden>Next question →</button><span class="score" aria-live="polite"></span></div></div>';
+  const paper = el.querySelector('.paper'), qa = el.querySelector('.qa'), next = el.querySelector('.btn'), score = el.querySelector('.score');
+  next.textContent = T('Next question →');
+  function staff(o) {
+    paper.hidden = !o;
+    if (!o) { paper.innerHTML = ''; return; }
+    const r = window.Staff.draw({ sig: o.sig, notes: o.notes, width: gapsFor(paper, 40), perLine: 9 });
+    paper.innerHTML = r.svg;
+    paper.querySelector('svg').classList.add('click');
+    if (o.last && r.events.length) paper.querySelector(`.st-n[data-i="${r.events.length - 1}"]`).classList.add('on');
+    paper.onclick = e => { const n = e.target.closest('.st-n'); if (n) playNote(r.events[+n.dataset.i].keys[0].midi); };
+  }
+  function ask() {
+    const level = withLevel ? quizLevel : EASY_MAX;
+    st.asked++;
+    // a missed question comes back when its turn is due, otherwise a new random one
+    const due = st.missed.findIndex(m => m.due <= st.asked);
+    let type, sig;
+    if (due >= 0) ({ type, sig } = st.missed.splice(due, 1)[0]);
+    else {
+      do { type = types[Math.floor(Math.random() * types.length)]; sig = Math.floor(Math.random() * (2 * level + 1)) - level; }
+      while (st.last && st.last.sig === sig && st.last.type === type);
+    }
+    st.last = { type, sig };
+    const q = question(type, sig, level);
+    staff(q.staff);
+    window.Ask.render(qa, { q: q.q, options: q.options, why: q.why, onAnswer: ok => {
+      st.n++; if (ok) st.right++; else st.missed.push({ type, sig, due: st.asked + COME_BACK });
+      if (q.after) staff(q.after);
+      score.textContent = T('{right} of {n} right', { right: st.right, n: st.n });
+      next.hidden = false; next.focus({ preventScroll: true });
+    } });
+    next.hidden = true;
+  }
+  next.addEventListener('click', ask);
+  ask();
+}
+let quizLevel = EASY_MAX;
+$('levels').innerHTML = chip('level', EASY_MAX, T('Up to {n} ♯ or ♭', { n: EASY_MAX }), T('the common ones')) + chip('level', 7, T('All'), T('up to 7 ♯ or ♭'));
+function markLevel() { $('levels').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === quizLevel))); }
+$('levels').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  quizLevel = +b.dataset.v; markLevel();
+  makeQuiz($('quiz-all'), ['major', 'minor', 'end', 'count'], true);
+});
+markLevel();
+
+$('foot').textContent = T('Note names are international: B is the Slovak H and B♭ the Slovak B. Guitar music is written one octave higher than it sounds, so that the notes sit on the staff; the sound you hear is the real guitar pitch. The music symbols come from the Bravura font (SIL Open Font License).');
+
+// ---- Drawing everything, and again when the width changes ---------------------------
+function drawAll() { drawWhere(); renderKey(); drawExamples(); }
+drawAll();
+makeQuiz($('quiz-tricks'), ['major', 'minor'], false);
+makeQuiz($('quiz-end'), ['end'], false);
+makeQuiz($('quiz-all'), ['major', 'minor', 'end', 'count'], true);
+let lastW = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (Math.abs(window.innerWidth - lastW) < 40) return;
+  lastW = window.innerWidth;
+  drawAll();
+});
+</script>
+
+</body></html>
