@@ -1,17 +1,27 @@
-// Triad Atlas: the top bar shared by every page (logo, page menu, EN/SK language switch, light/dark button),
+// Triad Atlas: the top bar shared by every page (logo, page menu in groups, EN/SK language switch, light/dark button),
 // the Slovak translation of the texts, the link with settings, the sound (notes and metronome click),
 // and the sliding-dot animation of the chord boxes.
 (function () {
   // ---- Settings you can change ------------------------------------------------
-  // The menu. To add a page, add one line here: it then shows up on every page.
-  const PAGES = [
-    { href: './',                  label: 'Triads' },
-    { href: 'harmonized-scale.html', label: 'Chords of a key' },
-    { href: 'progressions.html',   label: 'Progressions' },
-    { href: 'major-minor.html',    label: 'Major & minor' },
-    { href: 'seventh-chords.html', label: 'Seventh chords' },
-    { href: 'sus-chords.html',     label: 'Sus chords' },
-    { href: 'added-chords.html',   label: '6 & add9 chords' }
+  // The menu: groups of pages. Each group is one button in the top bar that opens a list of its pages.
+  // To add a page, add one line to a group (label = the name in the menu, note = the short line under it).
+  // A new group is one more { label, pages } block. The Slovak names are in lang-sk.js.
+  const MENU = [
+    { label: 'Chords', pages: [
+      { href: './',                    label: 'Triads',          note: 'Every triad shape and inversion' },
+      { href: 'major-minor.html',      label: 'Major & minor',   note: 'How the basic shapes are built' },
+      { href: 'seventh-chords.html',   label: 'Seventh chords',  note: '7, maj7, m7 and m7♭5 from the major shape' },
+      { href: 'sus-chords.html',       label: 'Sus chords',      note: 'sus2 and sus4: no 3, an open sound' },
+      { href: 'added-chords.html',     label: '6 & add9 chords', note: '6, m6, add9 and m(add9)' }
+    ] },
+    { label: 'Keys', pages: [
+      { href: 'harmonized-scale.html', label: 'Chords of a key', note: 'The seven chords of every key' },
+      { href: 'progressions.html',     label: 'Progressions',    note: 'I–IV–V and more, with a metronome' }
+    ] },
+    { label: 'Sheet music', pages: [
+      { href: 'key-signatures.html',   label: 'Key signatures',  note: 'The sharps or flats tell you the key' },
+      { href: 'melody-to-chords.html', label: 'From melody to chords', note: 'Find the key and the chords of a song' }
+    ] }
   ];
   const SITE_NAME = 'Triad Atlas';
   // Languages. English is written directly in the pages. The Slovak texts are all in lang-sk.js.
@@ -73,7 +83,7 @@
   // Sound: one place for the guitar-like tone and the metronome click, used by every page.
   //   Sound.notes([60, 64, 67])                      plays the notes (MIDI numbers) as a strummed chord
   //   Sound.notes(pitches, { gap: 0.34, dur: 1.8 })  gap = seconds between two notes (bigger = arpeggio), dur = how long a note rings,
-  //                                                  wait = seconds from now (for playing in tempo)
+  //                                                  wait = seconds from now (for playing in tempo), vol = louder or quieter (1 = normal)
   //   Sound.tick(true)                               metronome click; true = the first beat (higher and louder)
   const SOUND = {
     volume: 0.2,        // loudness of one note (0 to about 0.3)
@@ -113,7 +123,7 @@
       if (!pitches || !pitches.length || !audio()) return;
       try {
         const t = ac.currentTime + 0.03 + (o.wait || 0), gap = o.gap === undefined ? SOUND.strum : o.gap;
-        const vol = SOUND.volume * (pitches.length > 3 ? SOUND.full : 1);
+        const vol = SOUND.volume * (pitches.length > 3 ? SOUND.full : 1) * (o.vol === undefined ? 1 : o.vol);
         pitches.forEach((m, i) => pluck(m, t + i * gap, o.dur || SOUND.ring, vol));
       } catch (err) { /* audio not available */ }
     },
@@ -165,15 +175,20 @@
     + '<circle cx="7" cy="20.5" r="3.6" fill="#FF3B3B"/><circle cx="14" cy="13" r="3.6" fill="#F4ECDA"/><circle cx="21" cy="7.5" r="3.6" fill="#F4ECDA"/></svg>';
   const ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>';
 
+  const CARET = '<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   function buildBar() {
     const here = location.pathname.split('/').pop() || 'index.html';
-    const links = PAGES.map(p => {
-      const file = p.href === './' ? 'index.html' : p.href;
-      return `<a href="${p.href}"${file === here ? ' aria-current="page"' : ''}>${T(p.label)}</a>`;
+    const isHere = p => (p.href === './' ? 'index.html' : p.href) === here;
+    const groups = MENU.map((g, i) => {
+      const on = g.pages.some(isHere);
+      const links = g.pages.map(p => `<a href="${p.href}"${isHere(p) ? ' aria-current="page"' : ''}><b>${T(p.label)}</b><small>${T(p.note)}</small></a>`).join('');
+      return `<div class="nav-grp${on ? ' on' : ''}"><button type="button" class="nav-btn" aria-expanded="false" aria-controls="nav-m${i}">`
+        + `${T(g.label)}${CARET}</button><div class="nav-menu" id="nav-m${i}" hidden>${links}</div></div>`;
     }).join('');
     document.body.insertAdjacentHTML('afterbegin',
       `<header class="bar"><div class="bar-in"><a class="brand" href="./">${LOGO}${SITE_NAME}</a>`
-      + `<nav class="nav" aria-label="${T('Pages')}">${links}</nav>`
+      + `<nav class="nav" aria-label="${T('Pages')}">${groups}</nav>`
       + `<div class="lang" role="group" aria-label="${T('Language')}">`
       + LANGS.map(l => `<button type="button" data-lang="${l.code}" lang="${l.code}" title="${l.name}" aria-label="${l.name}" aria-pressed="${l.code === lang}">${l.label}</button>`).join('')
       + `</div><button type="button" class="theme-btn" id="theme-btn" aria-label="${T('Switch between light and dark colours')}" title="${T('Light / dark')}">${ICON}</button></div></header>`);
@@ -190,8 +205,40 @@
       root.dataset.theme = isDark() ? 'light' : 'dark';
       try { localStorage.setItem('triadAtlasTheme', root.dataset.theme); } catch (err) { /* storage not available */ }
     });
-    const cur = document.querySelector('.nav a[aria-current]');
-    if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+    watchMenu();
+  }
+
+  // The menu groups: a click opens the list of pages, a click outside it or Esc closes it.
+  // The arrow keys move through the pages of an open list.
+  function watchMenu() {
+    const nav = document.querySelector('.nav');
+    const btns = [...nav.querySelectorAll('.nav-btn')];
+    const menuOf = b => document.getElementById(b.getAttribute('aria-controls'));
+    const open = (b, yes) => { b.setAttribute('aria-expanded', String(yes)); menuOf(b).hidden = !yes; };
+    const closeAll = except => btns.forEach(b => { if (b !== except) open(b, false); });
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('.nav-btn');
+      if (!b) return;
+      const yes = b.getAttribute('aria-expanded') !== 'true';
+      closeAll(b);
+      open(b, yes);
+    });
+    nav.addEventListener('keydown', e => {
+      const b = e.target.closest('.nav-btn'), grp = e.target.closest('.nav-grp');
+      if (!grp) return;
+      const btn = grp.querySelector('.nav-btn'), links = [...grp.querySelectorAll('.nav-menu a')];
+      if (e.key === 'Escape') { closeAll(); btn.focus(); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      if (b) { closeAll(b); open(b, true); (e.key === 'ArrowDown' ? links[0] : links[links.length - 1]).focus(); return; }
+      const i = links.indexOf(e.target), n = links.length;
+      links[(i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n].focus();
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeAll(); });
+    nav.addEventListener('focusout', () => setTimeout(() => {
+      const grp = document.activeElement && document.activeElement.closest && document.activeElement.closest('.nav-grp');
+      btns.forEach(b => { if (!grp || !grp.contains(b)) open(b, false); });
+    }, 0));
   }
 
   // Chord boxes: play the sliding-dot animation once when a box first scrolls into view, and again on every click.

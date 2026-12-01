@@ -15,13 +15,29 @@
 window.TRIAD_SK = {
 
   // ---- Horná lišta a menu (site.js) -------------------------------------------
+  // skupiny v menu
+  'Chords': 'Akordy',
+  'Keys': 'Tóniny',
+  'Sheet music': 'Notový zápis',
+  // stránky a riadok pod nimi
   'Triads': 'Trojzvuky',
-  'Chords of a key': 'Akordy tóniny',
-  'Progressions': 'Postupy',
+  'Every triad shape and inversion': 'Všetky tvary a obraty trojzvukov',
   'Major & minor': 'Dur a mol',
+  'How the basic shapes are built': 'Ako sa stavajú základné tvary',
   'Seventh chords': 'Septakordy',
+  '7, maj7, m7 and m7♭5 from the major shape': '7, maj7, m7 a m7♭5 z durového tvaru',
   'Sus chords': 'Sus akordy',
+  'sus2 and sus4: no 3, an open sound': 'sus2 a sus4: bez 3, otvorený zvuk',
   '6 & add9 chords': 'Akordy 6 a add9',
+  '6, m6, add9 and m(add9)': '6, m6, add9 a m(add9)',
+  'Chords of a key': 'Akordy tóniny',
+  'The seven chords of every key': 'Sedem akordov každej tóniny',
+  'Progressions': 'Postupy',
+  'I–IV–V and more, with a metronome': 'I–IV–V a ďalšie, s metronómom',
+  'Key signatures': 'Predznamenanie',
+  'The sharps or flats tell you the key': 'Krížiky alebo béčka prezradia tóninu',
+  'From melody to chords': 'Od melódie k akordom',
+  'Find the key and the chords of a song': 'Nájdi tóninu a akordy piesne',
   'Pages': 'Stránky',
   'Copy link': 'Kopírovať odkaz',
   'Link copied': 'Odkaz skopírovaný',
@@ -376,5 +392,222 @@ window.TRIAD_SK = {
   'Click a chord to see and hear it. The dots in each box slide in from the chord before it.':
     'Klikni na akord, zobrazí sa a zaznie. Bodky v každom diagrame sa prikĺžu z akordu pred ním.',
   'Standard tuning (E A D G B e). The first chord sets the place on the neck. Every next chord takes the shape that needs the least finger movement, which is why the chords come in different inversions. ↑2 means the note moves two frets higher (towards the body of the guitar), ↓1 one fret lower. Capital numerals (I, IV, V) are major chords, small ones (ii, iii, vi) are minor and ° means diminished.':
-    'Štandardné ladenie (E A D G B e). Prvý akord určuje miesto na hmatníku. Každý ďalší akord berie tvar, pri ktorom sa prsty hýbu najmenej, preto sú akordy v rôznych obratoch. ↑2 znamená, že tón ide o dva pražce vyššie (smerom k telu gitary), ↓1 o pražec nižšie. Veľké rímske číslice (I, IV, V) sú durové akordy, malé (ii, iii, vi) molové a ° znamená zmenšený.'
+    'Štandardné ladenie (E A D G B e). Prvý akord určuje miesto na hmatníku. Každý ďalší akord berie tvar, pri ktorom sa prsty hýbu najmenej, preto sú akordy v rôznych obratoch. ↑2 znamená, že tón ide o dva pražce vyššie (smerom k telu gitary), ↓1 o pražec nižšie. Veľké rímske číslice (I, IV, V) sú durové akordy, malé (ii, iii, vi) molové a ° znamená zmenšený.',
+
+  // ---- Spoločné pre stránky o notovom zápise (key-signatures.html, melody-to-chords.html, notation.js) ----
+  // Pri prvom výskyte je v zátvorke aj anglický termín, aby sa dal spárovať s anglickými zdrojmi.
+  'Sheet music: only what you need': 'Notový zápis: len to, čo potrebuješ',
+  'Right.': 'Správne.',
+  'Not quite.': 'Nie celkom.',
+  // počet znamienok: 1 krížik, 2 krížiky, 5 krížikov (číslo za dvojbodkou je tvar slova)
+  'sharps:1': '{n} krížik',
+  'sharps:2': '{n} krížiky',
+  'sharps:5': '{n} krížikov',
+  'flats:1': '{n} béčko',
+  'flats:2': '{n} béčka',
+  'flats:5': '{n} béčok',
+  'No sharps or flats': 'Bez krížikov a béčok',
+  'major': 'durový',
+  'minor': 'molový',
+  'diminished': 'zmenšený',
+  'often in minor': 'častý v mole',
+  'Home note': 'Tónika (domovský tón)',
+  'Other notes of the scale': 'Ostatné tóny stupnice',
+  'Chords of the key': 'Akordy tóniny',
+  'The {key} scale on the neck': 'Stupnica {key} na hmatníku',
+
+  // ---- Predznamenanie (key-signatures.html) -------------------------------------
+  'Key Signatures · Triad Atlas': 'Predznamenanie · Triad Atlas',
+  'How to read a key signature: the sharps or flats at the start of the staff tell you the key of a song, the scale to play and which of its chords are major or minor.':
+    'Ako čítať predznamenanie: krížiky alebo béčka na začiatku notovej osnovy prezradia tóninu piesne, stupnicu, ktorú nad ňou hrať, a ktoré z jej akordov sú durové a ktoré molové.',
+  'Key Signatures': 'Predznamenanie',
+  'The sharps (♯) or flats (♭) right after the clef, at the start of every line of music, are the key signature. They tell you which notes are raised or lowered all the way through, and so they tell you the key of the song: the scale to play over it and which of its chords are major and which minor. You do not need to read every note for this. Count the signs, look at the last note, and you know where you are.':
+    'Krížiky (♯, anglicky sharps) alebo béčka (♭, flats) hneď za kľúčom na začiatku každého riadku nôt sú predznamenanie (key signature). Hovoria, ktoré tóny sú v celej piesni zvýšené alebo znížené, a tým prezrádzajú tóninu (key) piesne: akú stupnicu (scale) nad ňou hrať a ktoré z jej akordov sú durové a ktoré molové. Nemusíš na to čítať každú notu. Spočítaj znamienka, pozri sa na poslednú notu a vieš, kde si.',
+  // Kam sa pozerať
+  'Where to look': 'Kam sa pozerať',
+  'Every line of music starts the same way. Tap a part of the staff, or a name in the list, to see which is which.':
+    'Každý riadok nôt sa začína rovnako. Ťukni na časť notovej osnovy alebo na názov v zozname a uvidíš, čo je čo.',
+  'Find the key signature: tap it on the staff.': 'Nájdi predznamenanie: ťukni naň v notovej osnove.',
+  'That is the key signature: one sharp, F♯.': 'Áno, to je predznamenanie: jeden krížik, F♯ (fis).',
+  'That is not it yet. Look right after the clef.': 'Toto ešte nie je ono. Pozri sa hneď za kľúč.',
+  'A line of music: staff, treble clef, key signature, time signature, bar lines and notes':
+    'Riadok nôt: notová osnova, husľový kľúč, predznamenanie, taktové označenie, taktové čiary a noty',
+  'part:Staff': 'Notová osnova (staff)',
+  'The five lines. The higher a note sits, the higher it sounds.': 'Päť liniek. Čím vyššie nota sedí, tým vyššie znie.',
+  'part:Treble clef (G clef)': 'Husľový kľúč (treble clef, G clef)',
+  'Its curl wraps around the second line, the note G. Guitar music always uses it.':
+    'Jeho slučka sa ovíja okolo druhej linky, tónu G. Noty pre gitaru ho používajú vždy.',
+  'part:Key signature': 'Predznamenanie (key signature)',
+  'The sharps or flats right after the clef. They count for the whole song and are repeated on every line.':
+    'Krížiky alebo béčka hneď za kľúčom. Platia pre celú pieseň a opakujú sa na začiatku každého riadku.',
+  'part:Time signature': 'Taktové označenie (time signature)',
+  '4/4 means four beats in a bar, one for each quarter note. It is written only once, at the start.':
+    '4/4 znamená štyri doby (beats) v takte, jednu na každú štvrťovú notu. Píše sa len raz, na začiatku.',
+  'part:Bar line': 'Taktová čiara (bar line)',
+  'Splits the music into bars (measures) of equal length. The double line at the end means the end.':
+    'Delí hudbu na takty (bars, measures) rovnakej dĺžky. Dvojitá čiara na konci znamená koniec.',
+  'part:Notes': 'Noty (notes)',
+  'A filled head with a stem is a quarter note: one beat. An open head is a half note (two beats), without a stem a whole note (four beats).':
+    'Plná hlavička s nožičkou je štvrťová nota (quarter note): jedna doba. Prázdna hlavička je polová nota (half note, dve doby), bez nožičky celá nota (whole note, štyri doby).',
+  // Všetky predznamenania
+  'Every key signature': 'Všetky predznamenania',
+  'Pick what you see after the clef. You get the two keys that share it, their scale on the staff and on the neck, and the seven chords a song in that key is made of.':
+    'Vyber, čo vidíš za kľúčom. Dostaneš dve tóniny, ktoré toto predznamenanie majú, ich stupnicu v notách aj na hmatníku a sedem akordov, z ktorých sa pieseň v tejto tónine skladá.',
+  'Key signature settings': 'Nastavenia predznamenania',
+  'Key signature': 'Predznamenanie',
+  '(flats on the left, sharps on the right)': '(béčka vľavo, krížiky vpravo)',
+  'The song ends on': 'Pieseň končí na tóne',
+  '(home note)': '(tónika, domovský tón)',
+  'Labels on the neck': 'Popisy na hmatníku',
+  'Steps': 'Stupne',
+  '▶ Play the scale': '▶ Prehrať stupnicu',
+  'No sharps or flats: the song uses only the natural notes C D E F G A B.':
+    'Žiadne krížiky ani béčka: pieseň používa len základné tóny C D E F G A B (po slovensky c d e f g a h).',
+  '{count}: {list}. Every {letters} in the song is played that way, on every line and in every octave, unless a sign right in front of a note says otherwise.':
+    '{count}: {list}. Každé {letters} v piesni sa hrá takto, na každom riadku a v každej oktáve, pokiaľ znamienko priamo pred notou nehovorí inak.',
+  'The same key signature also fits {other}: same notes, same chords, a different home.':
+    'To isté predznamenanie má aj {other}: rovnaké tóny, rovnaké akordy, len iná tónika (domovský tón).',
+  'The {key} scale on the staff': 'Stupnica {key} v notovej osnove',
+  'The chords of {key}': 'Akordy tóniny {key}',
+  'Each chord takes every other note of the scale: 1 · 3 · 5, then 2 · 4 · 6, and so on. Tap a chord to hear it and see its notes on the neck.':
+    'Každý akord berie každý druhý tón stupnice: 1 · 3 · 5, potom 2 · 4 · 6 a tak ďalej. Ťukni na akord, zaznie a jeho tóny sa ukážu na hmatníku.',
+  'Major: {maj}. Minor: {min}. Diminished: {dim} (rare in simple songs).': 'Durové: {maj}. Molové: {min}. Zmenšený: {dim} (v jednoduchých piesňach zriedka).',
+  'Minor songs often turn the v chord into a major V ({chord}) by raising the 7th note: {note}.':
+    'Molové piesne často menia akord v na durový V ({chord}) tak, že zvýšia 7. tón stupnice: {note}.',
+  'The {key} scale on the neck, with the notes of {chord}': 'Stupnica {key} na hmatníku s tónmi akordu {chord}',
+  'The home note, or the root of the chosen chord': 'Tónika (domovský tón) alebo základný tón vybraného akordu',
+  '3 and 5 of the chosen chord': '3 a 5 vybraného akordu',
+  'These chords on three strings: Chords of a key →': 'Tieto akordy na troch strunách: Akordy tóniny →',
+  'Play them in a progression →': 'Zahraj si ich v postupe →',
+  // Dva triky
+  'Read it in two seconds': 'Prečítaj ho za dve sekundy',
+  'There is no need to learn fifteen key signatures by heart. Two rules and one exception are enough.':
+    'Netreba sa učiť naspamäť pätnásť predznamenaní. Stačia dve pravidlá a jedna výnimka.',
+  'Sharps: one fret above the last sharp': 'Krížiky: o pražec nad posledným krížikom',
+  'The last sharp (red) is G♯. One fret higher is A, so the key is A major. The last sharp is always the 7th note of the major key.':
+    'Posledný krížik (červený) je G♯ (gis). O jeden pražec (poltón) vyššie je A, takže tónina je A dur. Posledný krížik je vždy 7. tón durovej tóniny.',
+  'Flats: the second-to-last flat': 'Béčka: predposledné béčko',
+  'Of B♭ E♭ A♭, the second-to-last is E♭ (red), so the key is E♭ major. Only one flat? That is F major, the one to learn by heart.':
+    'Z B♭ E♭ A♭ (b, es, as) je predposledné E♭ (es, červené), takže tónina je E♭ dur (Es dur). Len jedno béčko? To je F dur, jediné, ktoré sa treba naučiť naspamäť.',
+  'Minor: three frets lower': 'Mol: o tri pražce nižšie',
+  'The minor key with the same signature starts three frets (a minor third) below the major key: G, F♯, F, E. So one sharp is G major or E minor. It is also the 6th note of the major scale.':
+    'Molová tónina s rovnakým predznamenaním začína o tri pražce (malú terciu) nižšie než durová: G, F♯, F, E. Jeden krížik je teda G dur alebo E mol. Je to zároveň 6. tón durovej stupnice.',
+  'Three sharps: F♯ C♯ G♯': 'Tri krížiky: F♯ C♯ G♯ (fis, cis, gis)',
+  'Three flats: B♭ E♭ A♭': 'Tri béčka: B♭ E♭ A♭ (b, es, as)',
+  'G major': 'G dur',
+  'E minor': 'E mol',
+  'One sharp: G major or E minor': 'Jeden krížik: G dur alebo E mol',
+  'The signs always come in the same order. Sharps: {sharps}. Flats are the same row backwards: {flats}. So three sharps are always F♯ C♯ G♯, and three flats B♭ E♭ A♭.':
+    'Znamienka prichádzajú vždy v rovnakom poradí. Krížiky: {sharps} (po slovensky fis, cis, gis, dis, ais, eis, his). Béčka sú ten istý rad odzadu: {flats} (b, es, as, des, ges, ces, fes). Tri krížiky sú teda vždy F♯ C♯ G♯ a tri béčka B♭ E♭ A♭.',
+  // Dur alebo mol
+  'Major or minor? Look at the last note': 'Dur alebo mol? Pozri sa na poslednú notu',
+  'Every key signature fits two keys: a major key and its relative minor, like G major and E minor. They share all seven notes and all seven chords, so you already know which chords are major and which minor. What differs is home: the note and the chord the song keeps coming back to, and almost always ends on.':
+    'Každé predznamenanie patrí dvom tóninám: durovej a jej paralelnej molovej, napríklad G dur a E mol. Majú spoločných všetkých sedem tónov aj všetkých sedem akordov, takže už vieš, ktoré akordy sú durové a ktoré molové. Líšia sa domovom, teda tónikou: tónom a akordom, ku ktorým sa pieseň stále vracia a na ktorých takmer vždy končí.',
+  'One sharp, ends on {note}: {key}.': 'Jeden krížik, končí na {note}: {key}.',
+  'To name the last note: from the bottom up, the lines are E G B D F and the spaces between them F A C E. Notes below or above the five lines get short extra lines of their own (ledger lines). Tap a note to hear it.':
+    'Ako pomenovať poslednú notu: linky odspodu sú E G B D F, medzery medzi nimi F A C E (B je slovenské H). Noty pod piatimi linkami alebo nad nimi dostanú vlastné krátke pomocné linky (ledger lines). Ťukni na notu a zaznie.',
+  'Lines: E G B D F': 'Linky: E G B D F',
+  'Spaces: F A C E': 'Medzery: F A C E',
+  'A clue for minor: in a minor song the 7th note of the scale is often raised by a sign right in front of it, for example D♯ in E minor, G♯ in A minor or C♯ in D minor. That sign then also makes the V chord major: B instead of Bm in E minor.':
+    'Stopa k molu: v molovej piesni býva 7. tón stupnice často zvýšený znamienkom priamo pred notou (náhodná posuvka, anglicky accidental), napríklad D♯ (dis) v E mol, G♯ (gis) v A mol alebo C♯ (cis) v D mol. To isté znamienko urobí durovým aj akord V: v E mol hráš B namiesto Bm (po slovensky H namiesto Hm).',
+  'G major and E minor are called relative keys: they share one key signature.':
+    'G dur a E mol sú paralelné tóniny (anglicky relative keys): majú spoločné predznamenanie. Pozor, anglické parallel keys znamená niečo iné: G dur a G mol, po slovensky rovnomenné tóniny.',
+  'Try it on a whole song: From melody to chords →': 'Vyskúšaj to na celej piesni: Od melódie k akordom →',
+  // Precvičovanie
+  'Practise': 'Precvičovanie',
+  'Mixed questions, one at a time. Answer first, then read why. A question you miss comes back a few questions later.':
+    'Premiešané otázky, vždy jedna. Najprv odpovedz, potom si prečítaj prečo. Otázka, ktorá nevyjde, sa o pár otázok vráti.',
+  'Practice settings': 'Nastavenia precvičovania',
+  'Key signatures in the questions': 'Predznamenania v otázkach',
+  'Up to {n} ♯ or ♭': 'Do {n} ♯ alebo ♭',
+  'the common ones': 'tie bežné',
+  'up to 7 ♯ or ♭': 'do 7 ♯ alebo ♭',
+  'Next question →': 'Ďalšia otázka →',
+  '{right} of {n} right': 'Správne {right} z {n}',
+  'Which major key has this key signature?': 'Ktorá durová tónina má toto predznamenanie?',
+  'And which minor key has the same key signature?': 'A ktorá molová tónina má rovnaké predznamenanie?',
+  'A song ends like this. Which key is it in?': 'Pieseň končí takto. V akej je tónine?',
+  'How many sharps or flats does {key} have?': 'Koľko krížikov alebo béčok má {key}?',
+  'No sharps and no flats: C major (or A minor).': 'Žiadne krížiky ani béčka: C dur (alebo A mol).',
+  'One flat (B♭) is F major. This one you learn by heart.': 'Jedno béčko (B♭, po slovensky b) je F dur. Toto sa naučíš naspamäť.',
+  'The last sharp is {last}. One fret higher is {home}, so the key is {key}.': 'Posledný krížik je {last}. O pražec vyššie je {home}, takže tónina je {key}.',
+  'The second-to-last flat is {flat}, so the key is {key}.': 'Predposledné béčko je {flat}, takže tónina je {key}.',
+  '{count} is {major}. Three frets lower is {home}: {minor}.': 'Predznamenanie ({countLc}) má {major}. O tri pražce nižšie je {home}: {minor}.',
+  'It ends on {note}, the home note of {key}. {count} fits {a} or {b}: the last note decides.':
+    'Končí na {note}, tónike (domovskom tóne) tóniny {key}. Predznamenanie ({countLc}) majú {a} aj {b}: rozhodne posledná nota.',
+  'Note names are international: B is the Slovak H and B♭ the Slovak B. Guitar music is written one octave higher than it sounds, so that the notes sit on the staff; the sound you hear is the real guitar pitch. The music symbols come from the Bravura font (SIL Open Font License).':
+    'Názvy tónov sú medzinárodné: B je slovenské H a B♭ slovenské B. Noty pre gitaru sa píšu o oktávu vyššie, než znejú, aby sa zmestili do notovej osnovy; zvuk, ktorý počuješ, je skutočná výška tónu na gitare. Hudobné značky pochádzajú z písma Bravura (licencia SIL Open Font License).',
+
+  // ---- Od melódie k akordom (melody-to-chords.html) -----------------------------
+  'From Melody to Chords · Triad Atlas': 'Od melódie k akordom · Triad Atlas',
+  'Find the key of a simple song from its sheet music: the key signature and the last note tell you the scale to play and which chords to try.':
+    'Nájdi tóninu jednoduchej piesne z jej nôt: predznamenanie a posledná nota ti povedia, akú stupnicu hrať a ktoré akordy skúsiť.',
+  'From a Melody to Its Chords': 'Od melódie k akordom',
+  'Here is a simple song on a staff, one note on most beats. Four questions take you from the page to playing along: what the key signature says, which note the song ends on, which scale and chords belong to the key, and which chord fits each bar. Try each answer yourself before you look.':
+    'Tu je jednoduchá pieseň v notovej osnove, väčšinou jedna nota na jednu dobu. Štyri otázky ťa dovedú od papiera k hraniu: čo hovorí predznamenanie, na ktorej note pieseň končí, aká stupnica a ktoré akordy patria do tóniny a ktorý akord sa hodí do každého taktu. Každú odpoveď skús najprv sám, až potom sa pozri.',
+  'Song settings': 'Nastavenia piesne',
+  'Song': 'Pieseň',
+  'The song': 'Pieseň',
+  'Playing': 'Prehrávanie',
+  'With': 'Hrať',
+  'Play with': 'Prehrať s',
+  'Melody only': 'Len melódiu',
+  'Your chords': 'Tvoje akordy',
+  'Usual chords': 'Bežné akordy',
+  'The melody of {song}': 'Melódia piesne {song}',
+  '{time} time, {n} bars': 'takt {time}, {n} taktov',
+  '{time} · {n} bars': '{time} · {n} taktov',
+  'Chords of {key}: tap one to hear it': 'Akordy tóniny {key}: ťukni a zaznie',
+  'Chord for bar {n}': 'Akord pre {n}. takt',
+  'Guitar neck': 'Hmatník gitary',
+  'The note playing now, where it lies on the guitar': 'Práve hraný tón a kde leží na gitare',
+  'on line {n} from the bottom': 'na {n}. linke odspodu',
+  'in space {n} from the bottom': 'v {n}. medzere odspodu',
+  'just under the five lines': 'tesne pod piatimi linkami',
+  'just above the five lines': 'tesne nad piatimi linkami',
+  'below the staff, with a ledger line': 'pod notovou osnovou, na pomocnej linke',
+  'above the staff, with a ledger line': 'nad notovou osnovou, na pomocnej linke',
+  'Four questions': 'Štyri otázky',
+  'Answer them in order. Each answer shows the right one at once, with the reason.': 'Odpovedaj postupne. Po každej odpovedi hneď uvidíš správnu odpoveď aj dôvod.',
+  'The key signature': 'Predznamenanie',
+  'Count the sharps or flats right after the clef. They are the same at the start of every line.': 'Spočítaj krížiky alebo béčka hneď za kľúčom. Na začiatku každého riadku sú rovnaké.',
+  'Which two keys share this key signature?': 'Ktoré dve tóniny majú toto predznamenanie?',
+  'No sharps or flats.': 'Bez krížikov a béčok.',
+  'That is {major}, or its relative minor {minor}. Question 2 decides which.': 'To je {major} alebo jej paralelná molová tónina {minor}. Ktorá z nich, rozhodne otázka 2.',
+  'The last note': 'Posledná nota',
+  'The last note is marked on the staff. Lines from the bottom: E G B D F. Spaces: F A C E.': 'Posledná nota je v notách vyznačená. Linky odspodu: E G B D F. Medzery: F A C E.',
+  'Which note does the melody end on?': 'Na ktorej note melódia končí?',
+  'It ends on {note}, {where}. {note} is the home note of {key}, so the song is in {key}.': 'Končí na {note}, {where}. {note} je tónika (domovský tón) tóniny {key}, takže pieseň je v {key}.',
+  'The scale and the chords': 'Stupnica a akordy',
+  'Answer question 2 first, then this opens.': 'Najprv odpovedz na otázku 2, potom sa toto otvorí.',
+  '{key}: the notes {notes}. Major chords: {maj}. Minor chords: {min}. Diminished: {dim}.': '{key}: tóny {notes}. Durové akordy: {maj}. Molové akordy: {min}. Zmenšený: {dim}.',
+  'In minor songs the V chord is often major ({chord}): look for the sign in front of {note} in the melody.': 'V molových piesňach býva akord V často durový ({chord}): hľadaj v melódii znamienko pred {note}.',
+  'Noodle along: press Play and pick any notes of the scale on the neck above. The red home notes sound like the end of a sentence, the others want to move on.':
+    'Brnkaj s ňou: stlač Prehrať a vyberaj ľubovoľné tóny stupnice na hmatníku vyššie. Červené tóniky znejú ako koniec vety, ostatné tóny chcú ísť ďalej.',
+  'Which chord will most likely be the last one?': 'Ktorý akord bude najpravdepodobnejšie posledný?',
+  'The home chord, {chord}. A song ends where it feels at rest: on the home note and the home chord.': 'Akord tóniky, {chord}. Pieseň končí tam, kde znie ako doma: na tónike a na jej akorde.',
+  'A chord for every bar': 'Akord do každého taktu',
+  'Tap a question mark above the staff, then a chord in the row under the staff. The notes of the bar that belong to that chord light up. Pick the chord that holds the most notes of the bar, above all the first note and the long ones.':
+    'Ťukni na otáznik nad notovou osnovou a potom na akord v rade pod ňou. Noty taktu, ktoré do akordu patria, sa rozsvietia. Vyber akord, ktorý obsahuje najviac nôt taktu, hlavne prvú notu a tie dlhé.',
+  'Songs usually start and end on the home chord, and the chord just before the end is very often the V chord.':
+    'Piesne sa zvyčajne začínajú aj končia akordom tóniky a akord tesne pred koncom býva veľmi často V (dominanta).',
+  'Check my chords': 'Skontrolovať moje akordy',
+  'Show the usual chords': 'Ukázať bežné akordy',
+  'Clear': 'Vymazať',
+  'Pick a chord for at least one bar first.': 'Najprv vyber akord aspoň do jedného taktu.',
+  '{right} of {n} match the usual chords.': 'S bežnými akordmi sa zhoduje {right} z {n}.',
+  'A different chord is not always wrong: if most notes of the bar belong to it, it can sound fine. Listen with Play and Your chords.':
+    'Iný akord nemusí byť chyba: ak doňho patrí väčšina nôt taktu, môže znieť dobre. Vypočuj si to cez Prehrať s voľbou Tvoje akordy.',
+  'These are the usual chords. Press Play with Usual chords to hear them, then try to play them on the guitar.':
+    'Toto sú bežné akordy. Stlač Prehrať s voľbou Bežné akordy a potom ich skús zahrať na gitare.',
+  'Practise the chords of this key: Progressions →': 'Precvič si akordy tejto tóniny: Postupy →',
+  'Ode to Joy': 'Óda na radosť',
+  'Ludwig van Beethoven, 9th Symphony (1824)': 'Ludwig van Beethoven, 9. symfónia (1824)',
+  'Evening Song': 'Večerná pieseň',
+  'Written for this page': 'Napísaná pre túto stránku',
+  'French folk tune, 18th century': 'Francúzska ľudová melódia, 18. storočie',
+  'Little Waltz': 'Malý valčík',
+  'Spring Dance': 'Jarný tanec',
+  'Ode to Joy and Twinkle, Twinkle are old tunes free for everyone. Note names are international: B is the Slovak H and B♭ the Slovak B. Guitar music is written one octave higher than it sounds; the sound and the neck show the real guitar pitch.':
+    'Óda na radosť a Twinkle, Twinkle sú staré melódie voľné pre každého. Názvy tónov sú medzinárodné: B je slovenské H a B♭ slovenské B. Noty pre gitaru sa píšu o oktávu vyššie, než znejú; zvuk aj hmatník ukazujú skutočnú výšku tónu na gitare.'
 };
