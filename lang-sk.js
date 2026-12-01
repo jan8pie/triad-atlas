@@ -430,30 +430,23 @@ window.TRIAD_SK = {
     'Krížiky (♯, anglicky sharps) alebo béčka (♭, flats) hneď za kľúčom na začiatku každého riadku nôt sú predznamenanie (key signature). Hovoria, ktoré tóny sú v celej piesni zvýšené alebo znížené, a tým prezrádzajú tóninu (key) piesne: akú stupnicu (scale) nad ňou hrať a ktoré z jej akordov sú durové a ktoré molové. Nemusíš na to čítať každú notu. Spočítaj znamienka, pozri sa na poslednú notu a vieš, kde si.',
   // Kam sa pozerať
   'Where to look': 'Kam sa pozerať',
-  'Every line of music starts the same way. Tap a part of the staff, or a name in the list, to see which is which.':
-    'Každý riadok nôt sa začína rovnako. Ťukni na časť notovej osnovy alebo na názov v zozname a uvidíš, čo je čo.',
-  'Find the key signature: tap it on the staff.': 'Nájdi predznamenanie: ťukni naň v notovej osnove.',
-  'That is the key signature: one sharp, F♯.': 'Áno, to je predznamenanie: jeden krížik, F♯ (fis).',
-  'That is not it yet. Look right after the clef.': 'Toto ešte nie je ono. Pozri sa hneď za kľúč.',
+  'Every line of music starts the same way.': 'Každý riadok nôt sa začína rovnako.',
   'A line of music: staff, treble clef, key signature, time signature, bar lines and notes':
     'Riadok nôt: notová osnova, husľový kľúč, predznamenanie, taktové označenie, taktové čiary a noty',
-  'part:Staff': 'Notová osnova (staff)',
-  'The five lines. The higher a note sits, the higher it sounds.': 'Päť liniek. Čím vyššie nota sedí, tým vyššie znie.',
-  'part:Treble clef (G clef)': 'Husľový kľúč (treble clef, G clef)',
-  'Its curl wraps around the second line, the note G. Guitar music always uses it.':
-    'Jeho slučka sa ovíja okolo druhej linky, tónu G. Noty pre gitaru ho používajú vždy.',
-  'part:Key signature': 'Predznamenanie (key signature)',
-  'The sharps or flats right after the clef. They count for the whole song and are repeated on every line.':
-    'Krížiky alebo béčka hneď za kľúčom. Platia pre celú pieseň a opakujú sa na začiatku každého riadku.',
-  'part:Time signature': 'Taktové označenie (time signature)',
-  '4/4 means four beats in a bar, one for each quarter note. It is written only once, at the start.':
-    '4/4 znamená štyri doby (beats) v takte, jednu na každú štvrťovú notu. Píše sa len raz, na začiatku.',
-  'part:Bar line': 'Taktová čiara (bar line)',
-  'Splits the music into bars (measures) of equal length. The double line at the end means the end.':
-    'Delí hudbu na takty (bars, measures) rovnakej dĺžky. Dvojitá čiara na konci znamená koniec.',
-  'part:Notes': 'Noty (notes)',
-  'A filled head with a stem is a quarter note: one beat. An open head is a half note (two beats), without a stem a whole note (four beats).':
-    'Plná hlavička s nožičkou je štvrťová nota (quarter note): jedna doba. Prázdna hlavička je polová nota (half note, dve doby), bez nožičky celá nota (whole note, štyri doby).',
+  'term:Treble clef': 'Husľový kľúč',
+  'its curl wraps around the G line': 'slučka sa ovíja okolo linky G',
+  'term:Key signature': 'Predznamenanie',
+  'for the whole song. Here {signs} → {major} or {minor}': 'platí pre celú pieseň. Tu {signs} → {major} alebo {minor}',
+  'term:Time signature': 'Taktové označenie',
+  'only at the start; the top number = beats in a bar': 'len na začiatku; horné číslo = počet dôb (beats) v takte',
+  'term:Last note': 'Posledná nota',
+  'usually the home note: {note} → {key}': 'zvyčajne tónika: {note} → {key}',
+  'term:Staff': 'Notová osnova',
+  'five lines; higher up = higher sound': 'päť liniek; čím vyššie, tým vyššie znie',
+  'term:Notes': 'Noty',
+  'quarter 1 beat · half 2 · whole 4': 'štvrťová 1 doba · polová 2 · celá 4',
+  'term:Bar line': 'Taktová čiara',
+  'splits the bars (measures); a double line = the end': 'delí takty (bars); dvojitá čiara = koniec',
   // Všetky predznamenania
   'Every key signature': 'Všetky predznamenania',
   'Pick what you see after the clef. You get the two keys that share it, their scale on the staff and on the neck, and the seven chords a song in that key is made of.':

@@ -17,24 +17,34 @@
 <script src="notation.js"></script>
 <style>
 /* Only this page. Everything shared (staff, neck, chord buttons, questions) is in site.css. */
-.terms{margin:14px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); gap:4px 12px}
-.terms button{
-  width:100%; display:grid; grid-template-columns:26px 1fr; gap:2px 10px; align-items:baseline; text-align:left;
-  border:1px solid transparent; background:none; border-radius:12px; padding:8px 10px; cursor:pointer;
-}
-.terms button:hover{background:var(--chip)}
-.terms button[aria-pressed="true"]{background:var(--surface); border-color:var(--accent); box-shadow:var(--shadow)}
-.terms .no{grid-row:span 2; display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--chip); font:600 12px var(--font-mono)}
-.terms button[aria-pressed="true"] .no{background:var(--accent); color:var(--accent-ink)}
-.terms b{font-weight:600}
-.terms span:last-child{color:var(--muted); font-size:14px; line-height:1.45}
-.staff.hl-staff .st-line{fill:var(--accent)}
-#where .staff{max-width:780px; margin-inline:auto}
-.find{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:12px; font-size:14.5px}
-.find b{font-weight:600}
-.find .res{color:var(--muted)}
-.find .res.ok{color:var(--ink)}
-.find .res.ok::before{content:'✓ '; color:var(--c7); font-weight:700}
+/* "Where to look": one picture, the names around the staff with lines to the parts (no clicking needed).
+   On a narrow screen the names become numbers, with the list under the staff. */
+.info{position:relative; max-width:860px; margin:0 auto; padding:10px 10px 6px}
+.info-row{display:grid; gap:10px; text-align:center; align-items:end}
+.info-row.top{grid-template-columns:repeat(4,1fr); margin-bottom:40px}
+.info-row.bottom{grid-template-columns:repeat(3,1fr); align-items:start; margin-top:36px}
+.co{justify-self:center; max-width:200px; font-size:13.5px; line-height:1.35; color:var(--muted)}
+.co b{display:block; color:var(--ink); font-weight:600; font-size:15px}
+.co i{display:block; margin:1px 0 3px; font:400 11.5px var(--font-mono); font-style:normal; color:var(--muted)}
+.co .no,.info-list .no{display:none; place-items:center; width:24px; height:24px; border-radius:50%;
+  background:var(--accent); color:var(--accent-ink); font:600 12px var(--font-mono)}
+.info .staff{max-width:none}
+.info .st-n{cursor:pointer}
+.info .st-key .st-key-bg{fill:color-mix(in srgb, var(--accent) 16%, transparent)}
+.info .st-key path{fill:var(--accent)}
+.info .st-n.home .st-below{fill:var(--muted)}
+.info-lines{position:absolute; left:0; top:0; overflow:visible; pointer-events:none}
+.info-lines path{fill:none; stroke:var(--muted); stroke-width:1.2; stroke-linejoin:round}
+.info-lines circle{fill:var(--accent)}
+.info-list{display:none; margin:14px 0 0; padding:0; list-style:none; gap:8px 16px; grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.info-list li{display:grid; grid-template-columns:24px 1fr; gap:0 10px; align-items:baseline; font-size:14px; line-height:1.4; color:var(--muted)}
+.info-list li .no{display:grid; grid-row:span 2}
+.info-list b{color:var(--ink); font-weight:600}
+.info.narrow .co > :not(.no){display:none}
+.info.narrow .co .no{display:grid}
+.info.narrow .info-row.top{margin-bottom:30px}
+.info.narrow .info-row.bottom{margin-top:28px}
+.info.narrow .info-list{display:grid}
 .sigs{display:grid; grid-template-columns:repeat(15,minmax(0,1fr)); gap:4px; padding:4px; background:var(--chip); border-radius:13px}
 .sigs .chip{padding:6px 2px; font-size:15px}
 .sigs .chip small{font-size:10px; letter-spacing:-.02em}
@@ -173,15 +183,16 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
   <section class="part" aria-labelledby="part-where">
     <div class="part-head">
       <h2 id="part-where">Where to look</h2>
-      <p>Every line of music starts the same way. Tap a part of the staff, or a name in the list, to see which is which.</p>
+      <p>Every line of music starts the same way.</p>
     </div>
-    <div>
-      <div class="paper" id="where"></div>
-      <div class="find" id="find">
-        <b id="find-q"></b>
-        <span class="res" id="find-res" aria-live="polite"></span>
-      </div>
-      <ol class="terms" id="terms"></ol>
+    <div class="paper">
+      <figure class="info" id="where">
+        <div class="info-row top" id="where-top"></div>
+        <div id="where-staff"></div>
+        <div class="info-row bottom" id="where-bottom"></div>
+        <ol class="info-list" id="where-list"></ol>
+        <svg class="info-lines" id="where-lines" aria-hidden="true"></svg>
+      </figure>
     </div>
   </section>
 
@@ -324,14 +335,17 @@ const EXAMPLE = { sig: 1, time: [4, 4], notes: 'D5 B4 G4 B4 | A4 F4 D4h | G4w' }
 // Short endings for the questions "which key is it in?": scale steps counted from the home note (0 = home,
 // -1 = the step below it), one bar, then the home note. Add a line for more variety.
 const ENDINGS = [[4, 3, 1, -1], [2, 4, 1, -1], [4, 2, 1, 1], [2, 1, -1, -3]];
-// What the parts of the staff are called (the numbers in the list)
+// The names around the staff in "Where to look". row = above or below the staff (in this order, left to right),
+// to = what the line points to (clef, key, time, last = the last note, staff, beats = the numbers under the notes,
+// bar = the first bar line, end = the double line at the end). The Slovak names and texts are in lang-sk.js.
 const PARTS = [
-  { id: 'staff', name: 'Staff', text: 'The five lines. The higher a note sits, the higher it sounds.' },
-  { id: 'clef',  name: 'Treble clef (G clef)', text: 'Its curl wraps around the second line, the note G. Guitar music always uses it.' },
-  { id: 'key',   name: 'Key signature', text: 'The sharps or flats right after the clef. They count for the whole song and are repeated on every line.' },
-  { id: 'time',  name: 'Time signature', text: '4/4 means four beats in a bar, one for each quarter note. It is written only once, at the start.' },
-  { id: 'bar',   name: 'Bar line', text: 'Splits the music into bars (measures) of equal length. The double line at the end means the end.' },
-  { id: 'note',  name: 'Notes', text: 'A filled head with a stem is a quarter note: one beat. An open head is a half note (two beats), without a stem a whole note (four beats).' }
+  { row: 'top', to: ['clef'], name: 'Treble clef', text: 'its curl wraps around the G line' },
+  { row: 'top', to: ['key'], name: 'Key signature', text: 'for the whole song. Here {signs} → {major} or {minor}' },
+  { row: 'top', to: ['time'], name: 'Time signature', text: 'only at the start; the top number = beats in a bar' },
+  { row: 'top', to: ['last'], name: 'Last note', text: 'usually the home note: {note} → {key}' },
+  { row: 'bottom', to: ['staff'], name: 'Staff', text: 'five lines; higher up = higher sound' },
+  { row: 'bottom', to: ['beats'], name: 'Notes', text: 'quarter 1 beat · half 2 · whole 4' },
+  { row: 'bottom', to: ['bar', 'end'], name: 'Bar line', text: 'splits the bars (measures); a double line = the end' }
 ];
 // -----------------------------------------------------------------------------
 
@@ -369,35 +383,81 @@ function written(key, steps) {
 }
 
 // ---- 1. Where to look -----------------------------------------------------------
-let wherePart = null, found = false, whereEvents = [];
+// One picture: the staff with the names around it and lines to the parts. The key signature is in the accent colour,
+// the last note (usually the home note) in red, and under each note the beats it lasts.
+const BEATS = { w: 4, h: 2, q: 1, e: 0.5 };
+const beatsText = ev => { const b = BEATS[ev.dur] * (ev.dot ? 1.5 : 1); return Math.floor(b) ? Math.floor(b) + (b % 1 ? '½' : '') : '½'; };
+let whereEvents = [];
 function drawWhere() {
-  const r = window.Staff.draw({ sig: EXAMPLE.sig, time: EXAMPLE.time, notes: EXAMPLE.notes, width: gapsFor($('where'), 50), perLine: 4, parts: true,
+  const sig = EXAMPLE.sig, maj = keyOf(sig, false), min = keyOf(sig, true);
+  const r = window.Staff.draw({ sig, time: EXAMPLE.time, notes: EXAMPLE.notes, width: gapsFor($('where-staff'), 50), perLine: 4,
+    below: ev => ev.keys ? beatsText(ev) : '',
     label: T('A line of music: staff, treble clef, key signature, time signature, bar lines and notes') });
   whereEvents = r.events;
-  $('where').innerHTML = r.svg;
-  $('where').querySelector('svg').classList.add('click');
-  showPart(wherePart);
+  $('where-staff').innerHTML = r.svg;
+  // the last note, and which key it points to
+  const notes = [...$('where-staff').querySelectorAll('.st-n')], lastEv = r.events.filter(ev => ev.keys).pop();
+  const lastL = lastEv.keys[0].L, lastKey = lastL === min.home.L ? min : maj;
+  if (notes.length) notes[notes.length - 1].classList.add('home');
+  const vars = { signs: sig ? lc(countText(sig)) + ', ' + signList(sig) : lc(countText(sig)), major: keyTitle(maj), minor: keyTitle(min),
+    note: showName(lastL, sigAcc(sig, lastL)), key: keyTitle(lastKey) };
+  const en = name => sk ? `<i>${name.toLowerCase()}</i>` : '';
+  const co = (p, i) => `<div class="co" data-i="${i}"><span class="no">${i + 1}</span><b>${T('term:' + p.name).replace('term:', '')}</b>${en(p.name)}<span>${T(p.text, vars)}</span></div>`;
+  $('where-top').innerHTML = PARTS.map((p, i) => p.row === 'top' ? co(p, i) : '').join('');
+  $('where-bottom').innerHTML = PARTS.map((p, i) => p.row === 'bottom' ? co(p, i) : '').join('');
+  $('where-list').innerHTML = PARTS.map((p, i) => `<li><span class="no">${i + 1}</span><b>${T('term:' + p.name).replace('term:', '')}</b>`
+    + `<span>${sk ? p.name.toLowerCase() + ': ' : ''}${T(p.text, vars)}</span></li>`).join('');
+  drawLeaders();
+  if (document.fonts) document.fonts.ready.then(drawLeaders);
 }
-function showPart(id) {
-  wherePart = id;
-  const svg = $('where').querySelector('svg');
-  svg.classList.toggle('hl-staff', id === 'staff');
-  svg.querySelectorAll('[data-part]').forEach(g => g.classList.toggle('hl', g.dataset.part === id));
-  svg.querySelectorAll('.st-n').forEach(g => g.classList.toggle('on', id === 'note'));
-  document.querySelectorAll('#terms [data-part]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.part === id)));
-  if (id === 'key' && !found) { found = true; }
-  $('find-res').className = 'res' + (found ? ' ok' : '');
-  $('find-res').textContent = found ? T('That is the key signature: one sharp, F♯.') : id ? T('That is not it yet. Look right after the clef.') : '';
+// the lines from the names to the parts: down (or up) from the name, along a rail, then to the part. Each name has
+// its own rail, so that the lines never cross.
+function drawLeaders() {
+  const box = $('where'), svg = $('where-staff').querySelector('svg');
+  if (!svg || !box.offsetWidth) return;
+  box.classList.toggle('narrow', box.clientWidth < 620);
+  const B = box.getBoundingClientRect();
+  const rel = rc => ({ l: rc.left - B.left, r: rc.right - B.left, t: rc.top - B.top, b: rc.bottom - B.top });
+  const union = els => { const rs = [...els].map(e => rel(e.getBoundingClientRect()));
+    return { l: Math.min(...rs.map(q => q.l)), r: Math.max(...rs.map(q => q.r)), t: Math.min(...rs.map(q => q.t)), b: Math.max(...rs.map(q => q.b)) }; };
+  const lines = [...svg.querySelectorAll('.st-line')].filter(e => !e.closest('.st-bar')), staffR = union(lines);
+  const notes = [...svg.querySelectorAll('.st-n')], bars = [...svg.querySelectorAll('.st-bar')];
+  let out = `<path d="M${staffR.l - 4} ${staffR.t} h-5 V${staffR.b} h5"/>`;      // a bracket for the five lines
+  const target = (to, top, from) => {
+    if (to === 'staff') return { x: staffR.l - 9, y: staffR.b };
+    if (to === 'beats') {   // the number under the note nearest to the name
+      const n = notes.slice(0, -1).map(g => ({ g, c: union(g.querySelectorAll('.st-below')) }))
+        .sort((a, b) => Math.abs((a.c.l + a.c.r) / 2 - from) - Math.abs((b.c.l + b.c.r) / 2 - from))[0].c;
+      return { x: (n.l + n.r) / 2, y: n.b + 3 };
+    }
+    const els = to === 'clef' ? svg.querySelectorAll('.st-clef path') : to === 'key' ? svg.querySelectorAll('.st-key path')
+      : to === 'time' ? svg.querySelectorAll('.st-time path') : to === 'last' ? notes[notes.length - 1].querySelectorAll('.st-head')
+      : to === 'bar' ? bars[0].querySelectorAll('rect') : bars[bars.length - 1].querySelectorAll('rect');
+    const q = union(els);
+    return { x: (q.l + q.r) / 2, y: top ? q.t - 4 : q.b + 4 };
+  };
+  ['top', 'bottom'].forEach(row => {
+    const top = row === 'top', cos = [...$('where-' + row).children];
+    if (!cos.length) return;
+    const rs = cos.map(c => rel(c.getBoundingClientRect()));
+    const edge = top ? Math.max(...rs.map(q => q.b)) : Math.min(...rs.map(q => q.t));
+    cos.forEach((c, k) => {
+      const q = rs[k], x = (q.l + q.r) / 2, y = top ? q.b + 5 : q.t - 5, rail = top ? edge + 10 + k * 6 : edge - 10 - k * 6;
+      PARTS[+c.dataset.i].to.forEach(to => {
+        const t = target(to, top, x);
+        out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} V${rail.toFixed(1)} H${t.x.toFixed(1)} V${t.y.toFixed(1)}"/><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="2.6"/>`;
+      });
+    });
+  });
+  const L = $('where-lines');
+  L.setAttribute('width', B.width); L.setAttribute('height', B.height);
+  L.setAttribute('viewBox', `0 0 ${B.width} ${B.height}`);
+  L.innerHTML = out;
 }
-$('terms').innerHTML = PARTS.map((p, i) => `<li><button type="button" data-part="${p.id}" aria-pressed="false"><span class="no">${i + 1}</span><b>${T('part:' + p.name).replace('part:', '')}</b><span>${T(p.text)}</span></button></li>`).join('');
-$('find-q').textContent = T('Find the key signature: tap it on the staff.');
-$('where').addEventListener('click', e => {
+$('where-staff').addEventListener('click', e => {
   const n = e.target.closest('.st-n');
-  if (n) { const ev = whereEvents[+n.dataset.i]; if (ev) playNote(ev.keys[0].midi); showPart('note'); return; }
-  const p = e.target.closest('[data-part]');
-  showPart(p ? p.dataset.part : 'staff');
+  if (n) { const ev = whereEvents[+n.dataset.i]; if (ev) playNote(ev.keys[0].midi); }
 });
-$('terms').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) showPart(b.dataset.part); });
 
 // ---- 2. Every key signature -------------------------------------------------------
 const state = { sig: START_SIG, minor: false, labels: 'notes', chord: -1, neck: NECK_VIEW, from: SHAPE_STRING, pos: NECK_POSITION };
@@ -845,7 +905,6 @@ const sectionOf = id => $(id).closest('section.part');
 ['part-where', 'part-all', 'part-tricks', 'part-end'].forEach(id => { sectionOf(id).hidden = PRACTICE; });
 sectionOf('part-quiz').hidden = !PRACTICE;
 sectionOf('part-quiz').querySelector('.part-head').hidden = true;   // the page title says it already
-$('find').hidden = true;
 $('quiz-tricks').hidden = $('quiz-end').hidden = true;
 if (PRACTICE) {
   $('eyebrow').textContent = T('Practice');
