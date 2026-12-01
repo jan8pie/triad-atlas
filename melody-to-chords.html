@@ -30,6 +30,30 @@
 #bpm{width:140px; accent-color:var(--accent)}
 #bpm-val{font:600 13px/1.2 var(--font-mono); min-width:64px}
 .t-grp.end{margin-left:auto}
+/* locked until question 2 is answered (so the chords and the scale do not give the key away) */
+.chip.lock{opacity:.5; border-style:dashed; cursor:help}
+.t-hint{margin:-6px 0 0; font-size:13.5px; color:var(--muted)}
+.t-hint a{color:var(--accent); font-weight:600}
+@keyframes hint-flash{0%,55%{color:var(--accent)}}
+.t-hint.flash{animation:hint-flash 1.4s ease-out}
+/* the neck: where to play the melody, and what to show */
+.neck-bar{display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px}
+.neck-bar .lab{margin:0}
+.neck-bar .t-grp{flex-wrap:wrap}
+/* the note playing now lights up; the next one pulses a beat before it comes.
+   Change .45s to make the pulse slower or faster, 1.22 to make it bigger or smaller. */
+.nk-m{transform-box:fill-box; transform-origin:center}
+.nk-m.now:not(.root) .nk-dot{fill:var(--tri)}
+.nk-m.now:not(.root) .nk-txt{fill:var(--on-dot); font-weight:700}
+.nk-m.next .nk-dot{stroke:var(--tri); stroke-width:2.5}
+.nk-m.next.now .nk-dot{stroke:#FFFFFF; stroke-width:3.5}
+.nk-m.ghost{opacity:.7}
+@keyframes nk-pulse{0%,100%{transform:none} 50%{transform:scale(1.22)}}
+@media (prefers-reduced-motion: no-preference){ .nk-m.next{animation:nk-pulse .45s ease-in-out infinite} }
+.sw.mel{background:var(--scale); border-color:var(--board)}
+.sw.now{background:var(--tri); border:2.5px solid var(--ink)}
+.sw.next{background:transparent; border:2px dashed var(--ink)}
+.sw.out{background:var(--scale); border-color:var(--board); opacity:.4}
 /* the music: one block per line, the chord buttons sit above the staff */
 .music{display:grid; gap:4px; padding:10px 14px 4px}
 .sys{position:relative}
@@ -99,10 +123,15 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
       <div class="t-grp"><label class="lab" for="bpm">Tempo</label><input type="range" id="bpm" min="50" max="160" step="1"><span id="bpm-val"></span></div>
       <div class="t-grp end"><button type="button" class="btn" id="copy-link">Copy link</button></div>
     </div>
+    <p class="t-hint" id="t-hint" hidden></p>
     <div class="paper music" id="music"></div>
     <div class="palette" id="palette-wrap" hidden>
       <h3 class="lab" id="palette-lab"></h3>
       <div class="kchords" id="palette" role="group" aria-label="Chords of the key"></div>
+    </div>
+    <div class="neck-bar" role="group" aria-label="The neck">
+      <div class="t-grp"><span class="lab">Position on the neck</span><div class="seg" id="posSeg" role="group" aria-label="Position on the neck"></div></div>
+      <div class="t-grp"><span class="lab">Show</span><div class="seg" id="showSeg" role="group" aria-label="Show on the neck"></div></div>
     </div>
     <div class="neck-wrap" id="neck"></div>
     <ul class="legend" id="legend"></ul>
@@ -176,6 +205,9 @@ const SONGS = [
     chords: '1 | 5 | 1 | 4 | 1 | 4 | 5 | 1' }
 ];
 const NECK_FRETS = 12;          // frets drawn on the neck
+const POS_FRETS = 4;            // a position = this many frets, one finger per fret (the open position also uses the open strings, frets 0–4)
+const MAX_POSITIONS = 5;        // at most this many positions to pick from
+const SHOW = 'melody';          // what the neck shows at first: 'now' = only the note playing, 'melody' = all notes of the melody, 'scale' = the scale
 const CHORD_VOL = 0.55;         // loudness of the chords against the melody (1 = the same)
 // -----------------------------------------------------------------------------
 
@@ -197,8 +229,9 @@ const chip = (act, v, label, sub) =>
 const linkName = n => n.L + (n.a > 0 ? '#' : n.a < 0 ? 'b' : '');
 
 // ---- State ------------------------------------------------------------------------
-const state = { song: 0, bpm: SONGS[0].bpm, with: 'melody', revealed: false, sel: -1, guess: [], checked: false, preview: -1 };
-let song, key, music, slots, events;
+const state = { song: 0, bpm: SONGS[0].bpm, with: 'melody', revealed: false, sel: -1, guess: [], checked: false, preview: -1,
+  pos: 0, show: SHOW, nowI: -1, nextI: -1 };
+let song, key, music, slots, events, positions = [];
 
 // the usual chords as slots: one entry per chord, with its beats and the chords that count as right
 function readSlots(s, k) {
@@ -218,6 +251,8 @@ function loadSong(i, keepTempo) {
   slots = readSlots(song, key);
   state.revealed = false; state.sel = -1; state.guess = slots.map(() => -1); state.checked = false; state.preview = -1;
   if (state.with === 'usual' || state.with === 'yours') state.with = 'melody';
+  if (state.show === 'scale') state.show = 'melody';
+  state.pos = 0; state.nowI = -1; state.nextI = -1;
   render();
   askAll();
 }
@@ -252,7 +287,10 @@ function render() {
     const v = b.dataset.act === 'song' ? state.song : b.dataset.act === 'with' ? state.with : null;
     if (v !== null) b.setAttribute('aria-pressed', String(String(v) === b.dataset.v));
   });
-  $('withSeg').querySelectorAll('.chip').forEach(b => { b.disabled = b.dataset.v !== 'melody' && !state.revealed; });
+  $('withSeg').querySelectorAll('.chip').forEach(b => lock(b, b.dataset.v !== 'melody' && !state.revealed));
+  $('t-hint').hidden = state.revealed;
+  $('t-hint').innerHTML = T('Your chords, the usual chords and the scale on the neck open once you answer question 2 below, so they do not give the key away.')
+    + ` <a href="#q2">${T('Go to question 2 ↓')}</a>`;
   $('song-title').textContent = T(song.title);
   $('song-by').textContent = T(song.by) + ' · ' + T('{time} time, {n} bars', { time: song.time.join('/'), n: music.lines.reduce((t, l) => t + l.bars.length, 0) });
   $('bpm').value = state.bpm;
@@ -268,8 +306,12 @@ function render() {
   $('to-prog').href = `progressions.html?key=${encodeURIComponent(linkName(key.home))}&scale=${key.minor ? 'minor' : 'major'}`;
   paintSlots();
   paintNotes();
-  renderNeck([]);
+  positions = findPositions();
+  if (state.pos >= positions.length) state.pos = 0;
+  renderNeckBar();
+  renderNeck();
 }
+const lock = (b, on) => { b.classList.toggle('lock', on); b.setAttribute('aria-disabled', String(on)); };
 // the first bar of line li
 const firstBar = li => music.lines.slice(0, li).reduce((t, l) => t + l.bars.length, 0);
 
@@ -302,26 +344,75 @@ function paintNotes(playingIdx) {
 }
 const fits = (ev, c) => ev.keys && ev.keys.some(k => c.pcs.includes(mod(k.midi, 12)));
 
-// the neck: the scale once question 2 is answered; the note playing now has a white ring
-function renderNeck(nowMidis) {
-  const marks = [];
-  if (state.revealed) key.notes.forEach(n => window.Neck.placesOf(n.pc, NECK_FRETS).forEach(p => {
-    marks.push({ s: p.s, f: p.f, cls: n === key.home ? 'root' : '', txt: n.name });
-  }));
-  nowMidis.forEach(m => window.Neck.placesOfPitch(sounding(m), NECK_FRETS).forEach(p => {
-    const found = marks.find(x => x.s === p.s && x.f === p.f);
-    if (found) found.cls += ' now';
-    else marks.push({ s: p.s, f: p.f, cls: 'tri now', txt: window.Keys.noteName(...nameOf(m)) });
-  }));
-  $('neck').innerHTML = window.Neck.svg(marks, { frets: NECK_FRETS,
-    label: state.revealed ? T('The {key} scale on the neck', { key: keyTitle(key) }) : T('Guitar neck') });
-  $('legend').innerHTML = (state.revealed ? `<li><span class="sw root"></span>${T('Home note')}</li><li><span class="sw scl"></span>${T('Other notes of the scale')}</li>` : '')
-    + `<li><span class="sw now"></span>${T('The note playing now, where it lies on the guitar')}</li>`;
+// ---- The neck -------------------------------------------------------------------
+// Where the melody can be played: the open position (frets 0–4) and every group of POS_FRETS frets (1–4, 2–5, …) that holds all its notes. In each one,
+// every note gets a single place, picked so the hand moves as little as possible from note to note.
+function findPositions() {
+  const mel = events.filter(ev => ev.keys);
+  const move = (a, b) => (a.f === 0 || b.f === 0 ? 0.5 : Math.abs(a.f - b.f)) + 0.7 * Math.abs(a.s - b.s);
+  const out = [], seen = new Set();
+  for (let lo = 0; lo + POS_FRETS - 1 <= NECK_FRETS && out.length < MAX_POSITIONS; lo++) {
+    const hi = lo === 0 ? POS_FRETS : lo + POS_FRETS - 1;
+    const opts = mel.map(ev => window.Neck.placesOfPitch(sounding(ev.keys[0].midi), NECK_FRETS).filter(p => p.f >= lo && p.f <= hi));
+    if (opts.some(o => !o.length)) continue;
+    // the path with the least moving (dynamic programming over the places of each note)
+    let cost = opts[0].map(p => Math.abs(p.f - (lo + hi) / 2) * 0.1), back = [];
+    for (let j = 1; j < opts.length; j++) {
+      const c = [], b = [];
+      opts[j].forEach(p => {
+        let best = Infinity, arg = 0;
+        opts[j - 1].forEach((q, k) => { const v = cost[k] + move(q, p); if (v < best) { best = v; arg = k; } });
+        c.push(best); b.push(arg);
+      });
+      cost = c; back.push(b);
+    }
+    let k = cost.indexOf(Math.min(...cost));
+    const path = [];
+    for (let j = opts.length - 1; j >= 0; j--) { path[j] = opts[j][k]; if (j) k = back[j - 1][k]; }
+    const sign = path.map(p => p.s + ':' + p.f).join(' ');
+    if (seen.has(sign)) continue;
+    seen.add(sign);
+    const frets = path.map(p => p.f), fretted = frets.filter(f => f > 0);
+    const at = new Map(mel.map((ev, j) => [ev.i, path[j]]));
+    out.push({ at, lo, hi, from: Math.min(...frets), to: Math.max(...frets), first: fretted.length ? Math.min(...fretted) : 0, open: frets.includes(0) });
+  }
+  return out;
 }
-// letter and accidental of a melody note, from its MIDI number
-function nameOf(midi) {
-  const ev = events.find(e => e.keys && e.keys[0].midi === midi);
-  return ev ? [ev.keys[0].L, ev.keys[0].a] : ['C', 0];
+function renderNeckBar() {
+  $('posSeg').innerHTML = positions.map((p, i) => chip('pos', i, T('Frets {a}–{b}', { a: p.from, b: p.to }),
+    p.open ? T('with open strings') : T('position {n}', { n: p.first }))).join('');
+  $('showSeg').innerHTML = chip('show', 'now', T('Only the note playing'), '') + chip('show', 'melody', T('The whole melody'), '') + chip('show', 'scale', T('The scale'), '');
+  document.querySelectorAll('#posSeg .chip, #showSeg .chip').forEach(b => {
+    const v = b.dataset.act === 'pos' ? state.pos : state.show;
+    b.setAttribute('aria-pressed', String(String(v) === b.dataset.v));
+  });
+  lock($('showSeg').querySelector('[data-v="scale"]'), !state.revealed);
+}
+// the neck: the melody (or the scale) in the chosen position; the note playing now lights up, the next one pulses
+function renderNeck() {
+  const pos = positions[state.pos], marks = [], home = key.home.pc;
+  const find = p => marks.find(x => x.s === p.s && x.f === p.f);
+  const nameAt = i => events[i].keys[0].name;
+  if (state.show === 'scale' && state.revealed) key.notes.forEach(n => window.Neck.placesOf(n.pc, NECK_FRETS).forEach(p => {
+    const inside = pos && p.f >= pos.lo && p.f <= pos.hi;
+    marks.push({ s: p.s, f: p.f, cls: (n === key.home ? 'root' : '') + (inside ? '' : ' dim'), txt: n.name });
+  }));
+  if (state.show === 'melody' && pos) pos.at.forEach((p, i) => {
+    if (!find(p)) marks.push({ s: p.s, f: p.f, cls: state.revealed && mod(events[i].keys[0].midi, 12) === home ? 'root' : '', txt: nameAt(i) });
+  });
+  if (pos) [['nextI', 'next'], ['nowI', 'now']].forEach(([k, cls]) => {
+    const p = pos.at.get(state[k]);
+    if (!p) return;
+    const m = find(p);
+    if (m) m.cls = m.cls.replace(' dim', '') + ' ' + cls;
+    else marks.push({ s: p.s, f: p.f, cls: cls + (cls === 'next' ? ' ghost' : ''), txt: nameAt(state[k]) });
+  });
+  $('neck').innerHTML = window.Neck.svg(marks, { frets: NECK_FRETS,
+    label: state.show === 'scale' && state.revealed ? T('The {key} scale on the neck', { key: keyTitle(key) }) : T('The notes of the melody on the neck') });
+  const li = (cls, text) => `<li><span class="sw ${cls}"></span>${T(text)}</li>`;
+  $('legend').innerHTML = (state.show === 'melody' ? li('mel', 'Notes of the melody') + (state.revealed ? li('root', 'Home note') : '') : '')
+    + (state.show === 'scale' && state.revealed ? li('root', 'Home note') + li('scl', 'Other notes of the scale') + li('out', 'Outside the chosen position') : '')
+    + li('now', 'Playing now') + li('next', 'Comes next');
 }
 
 // ---- The four questions ----------------------------------------------------------
@@ -359,7 +450,7 @@ function fill3() {
     { key: `<b>${keyTitle(key)}</b>`, notes: key.notes.map(n => n.name).join(' '), maj: `<b>${of('maj')}</b>`, min: `<b>${of('min')}</b>`, dim: of('dim') })
     + (key.minor ? ' ' + T('In minor songs the V chord is often major ({chord}): look for the sign in front of {note} in the melody.',
       { chord: `<b>${key.chords[7].name}</b>`, note: showName(key.chords[7].third.L, key.chords[7].third.a, true) }) : '');
-  $('s3-play').textContent = T('Noodle along: press Play and pick any notes of the scale on the neck above. The red home notes sound like the end of a sentence, the others want to move on.');
+  $('s3-play').textContent = T('Noodle along: under the staff, set Show to The scale, press Play and pick any notes of the scale on the neck. The red home notes sound like the end of a sentence, the others want to move on.');
   const home = key.chords[0], v = key.chords[key.minor ? 7 : 4], iv = key.chords[3], rel = key.chords[key.minor ? 2 : 5];
   window.Ask.render($('q3'), { q: T('Which chord will most likely be the last one?'),
     options: window.Ask.shuffle([home, v, iv, rel].map((c, i) => ({ label: chordHTML(c), ok: i === 0 }))),
@@ -393,7 +484,13 @@ function pump() {
     if (it.chord) window.Sound.notes(it.chord, { gap: 0.03, dur: Math.min(3, it.len * beat * 1.1), wait, vol: CHORD_VOL });
     else {
       window.Sound.notes(it.notes, { gap: 0, dur: Math.max(0.5, it.len * beat * 1.05), wait });
-      run.waits.push(setTimeout(() => { paintNotes(it.i); renderNeck([it.midi]); }, wait * 1000));
+      // the next note starts to pulse one beat before it is played (or right away, when it comes sooner)
+      const nx = events.find(ev => ev.keys && ev.i > it.i), cue = nx ? Math.max(it.t, nx.beat - 1) : null;
+      run.waits.push(setTimeout(() => {
+        state.nowI = it.i; state.nextI = nx && cue <= it.t + 1e-6 ? nx.i : -1;
+        paintNotes(it.i); renderNeck();
+      }, wait * 1000));
+      if (nx && cue > it.t + 1e-6) run.waits.push(setTimeout(() => { state.nextI = nx.i; renderNeck(); }, Math.max(0, run.start + cue * beat - clock()) * 1000));
     }
   }
   if (run.k >= run.items.length && clock() > run.start + run.end * beat + 0.3) stop();
@@ -404,7 +501,8 @@ function stop() {
   run.waits.forEach(clearTimeout);
   run = null;
   $('play').textContent = '▶ ' + T('Play');
-  paintNotes(); renderNeck([]);
+  state.nowI = -1; state.nextI = -1;
+  paintNotes(); renderNeck();
 }
 
 // ---- Controls ---------------------------------------------------------------------
@@ -415,9 +513,11 @@ $('play').textContent = '▶ ' + T('Play');
 document.addEventListener('click', e => {
   const c = e.target.closest('.chip[data-act]');
   if (c && !c.closest('.ask')) {
-    if (c.disabled) return;
+    if (c.classList.contains('lock')) { flashHint(); return; }
     if (c.dataset.act === 'song') { loadSong(+c.dataset.v); saveLink(); }
     else if (c.dataset.act === 'with') { stop(); state.with = c.dataset.v; render(); }
+    else if (c.dataset.act === 'pos') { state.pos = +c.dataset.v; renderNeckBar(); renderNeck(); scrollNeck(); }
+    else if (c.dataset.act === 'show') { state.show = c.dataset.v; renderNeckBar(); renderNeck(); scrollNeck(); }
     return;
   }
   const sl = e.target.closest('.slot');
@@ -437,9 +537,24 @@ document.addEventListener('click', e => {
   const n = e.target.closest('#music .st-n');
   if (n) {
     const ev = events[+n.dataset.i];
-    if (ev && ev.keys) { window.Sound.notes(ev.keys.map(k => sounding(k.midi)), { dur: 1.3 }); renderNeck([ev.keys[0].midi]); }
+    if (ev && ev.keys && !run) { window.Sound.notes(ev.keys.map(k => sounding(k.midi)), { dur: 1.3 }); state.nowI = ev.i; state.nextI = -1; renderNeck(); }
   }
 });
+// on a narrow screen the neck scrolls sideways: bring the chosen position into view
+function scrollNeck() {
+  const w = $('neck'), pos = positions[state.pos];
+  if (!pos || w.scrollWidth <= w.clientWidth + 2) return;
+  const svg = w.querySelector('svg'), k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+  const xs = [...w.querySelectorAll('.nk-m:not(.dim) .nk-dot')].map(d => +d.getAttribute('cx') * k);
+  if (xs.length) w.scrollLeft = (Math.min(...xs) + Math.max(...xs)) / 2 - w.clientWidth / 2;
+}
+// a locked button: say why, where the reader can see it
+function flashHint() {
+  const h = $('t-hint');
+  h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash');
+  const r = h.getBoundingClientRect();
+  if (r.top < 70 || r.bottom > window.innerHeight) h.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
 function refreshPalette() {
   $('palette').querySelectorAll('[data-chord]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.chord === state.preview)));
 }
