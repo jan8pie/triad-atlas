@@ -54,6 +54,14 @@
 .nk-m.out{opacity:.3}
 .sw.sh0{background:var(--sh0)} .sw.sh1{background:var(--sh1)} .sw.sh2{background:var(--sh2)} .sw.sh3{background:var(--sh3)}
 .sw.out{background:var(--scale); opacity:.4}
+/* the positions 1 to 5: the whole scale in the position in one colour (--pos), the rest in the usual grey,
+   the frets of the position in a light band. Change the colour here. */
+:root{--pos:#5CCDB9}
+.nk-band{fill:var(--pos); fill-opacity:.12; stroke:var(--pos); stroke-opacity:.6; stroke-width:1.5}
+.nk-m.pos .nk-dot{fill:var(--pos)} .nk-m.pos .nk-txt{fill:var(--on-dot); font-weight:700}
+.nk-m.root.pos .nk-dot{fill:var(--root); stroke:var(--pos); stroke-width:3.5} .nk-m.root.pos .nk-txt{fill:var(--on-root)}
+.sw.pos{background:var(--pos)}
+.sw.band{width:20px; border-radius:3px; background:rgba(92,205,185,.22); border:1.5px solid var(--pos)}
 .mode-link{margin:0; font-size:14.5px; color:var(--muted)}
 .mode-link a{color:var(--accent); font-weight:600}
 /* the other ways to pick a key signature (PICKER in the script): big tiles in a grid or in rows, or the circle of fifths */
@@ -209,6 +217,7 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
       <p class="sum" id="chords-sum"></p>
       <div class="neck-bar" role="group" aria-label="The neck">
         <div class="grp2"><span class="lab">On the neck</span><div class="seg" id="neckView" role="group" aria-label="On the neck"></div></div>
+        <div class="grp2" id="posGrp"><span class="lab">Position</span><div class="seg" id="neckPos" role="group" aria-label="Position"></div></div>
         <div class="grp2" id="fromGrp"><span class="lab">The shape starts on the string</span><div class="seg" id="neckFrom" role="group" aria-label="The shape starts on the string"></div></div>
       </div>
       <div class="neck-wrap" id="neck"></div>
@@ -304,9 +313,11 @@ const EASY_MAX = 3;             // practice "up to 3": key signatures with at mo
 const COME_BACK = 3;            // a missed question comes back after this many other questions
 const NECK_FRETS = 15;          // frets drawn on the neck (15, so that every scale shape fits, also those starting high up)
 // What the neck shows at first: 'all' = every note of the scale, 'one' = one shape (one octave from the home note,
-// starting on the string SHAPE_STRING: 0 = low E, 1 = A, 2 = D, 3 = G), 'shapes' = all shapes, each in its own colour
+// starting on the string SHAPE_STRING: 0 = low E, 1 = A, 2 = D, 3 = G), 'shapes' = all shapes, each in its own colour,
+// 'pos' = one of the five positions (NECK_POSITION, 1 to 5; how they are found: POSITIONS further down)
 const NECK_VIEW = 'all';
 const SHAPE_STRING = 0;
+const NECK_POSITION = 1;
 const SCALE_GAP = 0.3;          // seconds between two notes when the scale plays
 // The music in "Where to look" (how notes are written: see the top of notation.js)
 const EXAMPLE = { sig: 1, time: [4, 4], notes: 'D5 B4 G4 B4 | A4 F4 D4h | G4w' };
@@ -389,17 +400,18 @@ $('where').addEventListener('click', e => {
 $('terms').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) showPart(b.dataset.part); });
 
 // ---- 2. Every key signature -------------------------------------------------------
-const state = { sig: START_SIG, minor: false, labels: 'notes', chord: -1, neck: NECK_VIEW, from: SHAPE_STRING };
+const state = { sig: START_SIG, minor: false, labels: 'notes', chord: -1, neck: NECK_VIEW, from: SHAPE_STRING, pos: NECK_POSITION };
 function loadLink() {
   const sig = window.Link.get('sig'), end = window.Link.get('end'), labels = window.Link.get('labels');
   if (sig !== null && /^-?\d$/.test(sig) && Math.abs(+sig) <= 7) state.sig = +sig;
   if (end === 'minor' || end === 'major') state.minor = end === 'minor';
   if (labels === 'notes' || labels === 'steps') state.labels = labels;
-  const neck = window.Link.get('neck'), from = window.Link.get('from');
-  if (['all', 'one', 'shapes'].includes(neck)) state.neck = neck;
+  const neck = window.Link.get('neck'), from = window.Link.get('from'), pos = window.Link.get('pos');
+  if (['all', 'one', 'shapes', 'pos'].includes(neck)) state.neck = neck;
   if (from !== null && /^[0-3]$/.test(from)) state.from = +from;
+  if (pos !== null && /^[1-5]$/.test(pos)) state.pos = +pos;
 }
-const saveLink = () => window.Link.set({ sig: state.sig, end: state.minor ? 'minor' : 'major', labels: state.labels, neck: state.neck, from: state.from });
+const saveLink = () => window.Link.set({ sig: state.sig, end: state.minor ? 'minor' : 'major', labels: state.labels, neck: state.neck, from: state.from, pos: state.pos });
 loadLink();
 
 // the key signature picker (see PICKER at the top)
@@ -547,9 +559,38 @@ function shapesFrom(key, s0) {
   }
   return out;
 }
+// The five positions of the scale (the CAGED system): five places on the neck, 4 or 5 frets wide, where the whole scale
+// lies under the hand. lo and hi = the frets of a position, counted from the fret of the major key's home note on the
+// low E string; shape = the shape of the major home chord inside it (a minor home chord has the next shape: in the
+// G position it is Em, in the E position Dm, and so on). All notes of the scale in those frets belong to the position.
+// Position 1 = the one around the home chord with its root on the low E string (E shape, in minor Em), then up the neck.
+const POSITIONS = [{ lo: -1, hi: 2, shape: 'E' }, { lo: 1, hi: 5, shape: 'D' }, { lo: 4, hi: 7, shape: 'C' },
+  { lo: 6, hi: 10, shape: 'A' }, { lo: 8, hi: 12, shape: 'G' }];
+function positionsOf(key) {
+  const TUNING = window.Neck.TUNING, pcs = key.notes.map(n => n.pc);
+  const r = mod((key.minor ? key.home.pc + 3 : key.home.pc) - TUNING[0], 12), first = key.minor ? 4 : 0;
+  return [0, 1, 2, 3, 4].map(i => {
+    const P = POSITIONS[(first + i) % 5], w = P.hi - P.lo, copies = [];
+    // the same position again 12 frets higher, when it fits on the neck too
+    for (let lo = mod(r + P.lo, 12); lo <= NECK_FRETS && (lo + w <= NECK_FRETS || !copies.length); lo += 12) {
+      const hi = Math.min(lo + w, NECK_FRETS), places = [];
+      for (let s = 0; s < 6; s++) for (let f = lo; f <= hi; f++) if (pcs.includes(mod(TUNING[s] + f, 12))) places.push({ s, f, midi: TUNING[s] + f });
+      // the whole scale: from the lowest home note in the position to the highest (one or two octaves);
+      // the notes below and above it are an incomplete scale
+      const homes = places.filter(p => mod(p.midi, 12) === key.home.pc).map(p => p.midi), a = Math.min(...homes), b = Math.max(...homes);
+      places.forEach(p => { p.whole = b - a >= 12 && p.midi >= a && p.midi <= b; });
+      copies.push({ lo, hi, places });
+    }
+    const shape = key.minor ? POSITIONS[(first + i + 1) % 5].shape + 'm' : P.shape;
+    return { n: i + 1, shape, copies, frets: copies.map(c => c.lo + '–' + c.hi).join(', ') };
+  });
+}
 function renderNeck(key) {
   const ch = state.chord >= 0 ? key.chords[state.chord] : null;
   const marks = [];
+  // the chosen position: which places are in it, and which of them are in the whole scale
+  const positions = positionsOf(key), pos = state.neck === 'pos' ? positions[state.pos - 1] : null, inPos = new Map();
+  if (pos) pos.copies.forEach(c => c.places.forEach(p => inPos.set(p.s + ':' + p.f, p.whole)));
   // which shape each place belongs to: the home note a shape starts on takes that shape's colour,
   // elsewhere the first shape wins where two shapes meet
   const shapeOf = new Map(), starts = state.neck === 'one' ? [state.from] : state.neck === 'shapes' ? [0, 1, 2, 3] : [];
@@ -558,32 +599,42 @@ function renderNeck(key) {
   shapes.forEach(({ s0, places }) => places.forEach(p => { if (!shapeOf.has(p.s + ':' + p.f)) shapeOf.set(p.s + ':' + p.f, s0); }));
   key.notes.forEach(n => window.Neck.placesOf(n.pc, NECK_FRETS).forEach(p => {
     let cls = n === key.home ? 'root' : '';
-    const sh = shapeOf.get(p.s + ':' + p.f);
+    const sh = shapeOf.get(p.s + ':' + p.f), here = p.s + ':' + p.f;
     if (ch) {
       const t = ch.pcs.indexOf(n.pc);
       cls = t === 0 ? 'root' : t === 1 ? (ch.q === 'maj' ? 'tri' : 'c3') : t === 2 ? (ch.q === 'dim' ? 'c5' : 'tri') : 'dim';
       if (state.neck === 'one' && sh === undefined) cls += ' out';
-    } else if (starts.length) cls += sh === undefined ? ' out' : ' sh' + sh;
+      // in a position: the chord only inside it, everything else in the usual grey (nothing see-through)
+      if (pos && (cls === 'dim' || !inPos.has(here))) cls = '';
+    } else if (pos) cls = inPos.get(here) ? cls + ' pos' : '';
+    else if (starts.length) cls += sh === undefined ? ' out' : ' sh' + sh;
     marks.push({ s: p.s, f: p.f, cls, txt: state.labels === 'notes' ? n.name : n.deg });
   }));
   // the raised 7th of the major V chord in minor is not a scale note: show it only with that chord
-  if (ch && ch.extra) window.Neck.placesOf(ch.pcs[1], NECK_FRETS).forEach(p => marks.push({ s: p.s, f: p.f, cls: 'tri',
+  if (ch && ch.extra) window.Neck.placesOf(ch.pcs[1], NECK_FRETS)
+    .filter(p => !pos || pos.copies.some(c => p.f >= c.lo && p.f <= c.hi)).forEach(p => marks.push({ s: p.s, f: p.f, cls: 'tri',
     txt: state.labels === 'notes' ? window.Keys.noteName(ch.third.L, ch.third.a) : '7' }));
-  $('neck').innerHTML = window.Neck.svg(marks, { frets: NECK_FRETS,
+  $('neck').innerHTML = window.Neck.svg(marks, { frets: NECK_FRETS, bands: pos ? pos.copies : [],
     label: ch ? T('The {key} scale on the neck, with the notes of {chord}', { key: keyTitle(key), chord: ch.name }) : T('The {key} scale on the neck', { key: keyTitle(key) }) });
   // the switches above the neck, and the legend under it
   const STR = ['E', 'A', 'D', 'G'];
   $('neckView').innerHTML = chip('neck', 'all', T('Every note'), T('all strings')) + chip('neck', 'one', T('One shape'), T('one octave'))
-    + chip('neck', 'shapes', T('All shapes'), T('each in its colour'));
+    + chip('neck', 'shapes', T('All shapes'), T('each in its colour')) + chip('neck', 'pos', T('Positions'), T('1 to 5'));
   $('neckFrom').innerHTML = STR.map((L, i) => chip('from', i, L, T('string {n}', { n: 6 - i }))).join('');
+  $('neckPos').innerHTML = positions.map(p => chip('pos', p.n, p.n, T('frets {list}', { list: p.frets }))).join('');
   $('fromGrp').hidden = state.neck !== 'one';
-  document.querySelectorAll('#neckView .chip, #neckFrom .chip').forEach(b =>
-    b.setAttribute('aria-pressed', String(b.dataset.v === String(b.dataset.act === 'neck' ? state.neck : state.from))));
+  $('posGrp').hidden = state.neck !== 'pos';
+  document.querySelectorAll('#neckView .chip, #neckFrom .chip, #neckPos .chip').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.v === String(state[b.dataset.act]))));
   const li = (cls, text, vars) => `<li><span class="sw ${cls}"></span>${T(text, vars)}</li>`;
   const shapeLi = i => li('sh' + i, 'One octave from {note} on the {string} string', { note: key.home.name, string: STR[i] });
+  const posLi = pos ? li('band', 'Position {n}: frets {list}, around the {chord} chord in the {shape} shape',
+    { n: pos.n, list: pos.frets, chord: key.home.name + (key.minor ? 'm' : ''), shape: pos.shape }) : '';
   $('neck-legend').innerHTML = ch
     ? li('root', 'The root of the chosen chord') + li('tri', '3 and 5 of the chosen chord') + li('c3', '♭3: minor third') + li('c5', '♭5: diminished fifth')
-      + li('out', 'Other notes of the scale')
+      + li(pos ? 'scl' : 'out', 'Other notes of the scale') + posLi
+    : pos ? li('root', 'The home note') + li('pos', 'The whole scale in position {n}', { n: pos.n })
+      + li('scl', 'Other notes (an incomplete scale)') + posLi
     : li('root', 'The home note') + (state.neck === 'all' ? li('scl', 'Other notes of the scale')
       : (state.neck === 'one' ? shapeLi(state.from) : [0, 1, 2, 3].map(shapeLi).join('')) + li('out', state.neck === 'one' ? 'Outside the shape' : 'Not in a whole shape'));
 }
@@ -611,6 +662,7 @@ document.addEventListener('click', e => {
   else if (a === 'labels') state.labels = v;
   else if (a === 'neck') state.neck = v;
   else if (a === 'from') state.from = +v;
+  else if (a === 'pos') state.pos = +v;
   renderKey();
   saveLink();
 });

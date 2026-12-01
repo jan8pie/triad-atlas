@@ -299,7 +299,7 @@
 
   // ---- Neck: a fretboard with dots ------------------------------------------------
   // marks = [{ s: string (0 = low E), f: fret, cls: dot colour class, txt: text in the dot, data: extra attributes }]
-  // o = { frets: highest fret drawn, label: text for screen readers }
+  // o = { frets: highest fret drawn, label: text for screen readers, bands: [{ lo, hi }] frets to shade (a position) }
   const NUT_X = 60, OPEN_X = 36, TOPY = 24, GAP = 30, R = 11.5, EVEN = 0.5;
   function neck(marks, o) {
     o = o || {};
@@ -310,6 +310,10 @@
     const sy = s => TOPY + (5 - s) * GAP, bottom = sy(0);
     let s = `<svg class="nk" viewBox="0 0 ${W} ${H}" role="img"${o.label ? ` aria-label="${esc(o.label)}"` : ''}>`;
     s += `<rect class="nk-wood" x="${NUT_X}" y="${TOPY - 15}" width="${W - NUT_X - 4}" height="${5 * GAP + 30}" rx="3"/>`;
+    (o.bands || []).forEach(b => {
+      const x0 = b.lo === 0 ? OPEN_X - R - 5 : fx(b.lo - 1) + 2, x1 = fx(b.hi) - 2;
+      s += `<rect class="nk-band" x="${x0.toFixed(1)}" y="${TOPY - 13}" width="${(x1 - x0).toFixed(1)}" height="${5 * GAP + 26}" rx="4"/>`;
+    });
     [3, 5, 7, 9, 15, 17].filter(n => n <= F).forEach(n => { s += `<circle class="nk-inlay" cx="${cx(n)}" cy="${TOPY + 2.5 * GAP}" r="6"/>`; });
     if (F >= 12) [1.5, 3.5].forEach(k => { s += `<circle class="nk-inlay" cx="${cx(12)}" cy="${TOPY + k * GAP}" r="6"/>`; });
     for (let n = 1; n <= F; n++) s += `<line class="nk-wire" x1="${fx(n)}" x2="${fx(n)}" y1="${TOPY - 15}" y2="${bottom + 15}"/>`;
