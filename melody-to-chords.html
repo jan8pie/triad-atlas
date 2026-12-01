@@ -65,6 +65,20 @@
 .slot .c3{background:var(--c3); color:var(--on-dot)} .slot .c5{background:var(--c5); color:var(--on-dot)}
 .crow.locked{visibility:hidden}
 .palette{display:grid; gap:8px}
+/* reference: how to read the key of this song, in three steps */
+.keycard{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+.kk{display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; align-content:start; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:var(--shadow)}
+.kk .sn{grid-row:span 2; display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font:600 12px var(--font-mono)}
+.kk h3{font:600 11px/1.3 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); align-self:center}
+.kk p{margin:0; font-size:14.5px; text-wrap:pretty}
+.kk b{font-weight:700}
+.kk-links{display:flex; flex-wrap:wrap; gap:8px}
+.mode-link{margin:0; font-size:14.5px; color:var(--muted)}
+.mode-link a{color:var(--accent); font-weight:600}
+@media (max-width:900px){ .keycard{grid-template-columns:minmax(0,1fr)} }
+/* the text at each note (names, steps, frets): bigger on phones, where the staff is drawn smaller */
+#music .st-below,#music .st-above.lbl{font-size:13px}
+@media (max-width:640px){ #music .st-below{font-size:16px} }
 .palette .lab{margin:0}
 .steps{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
 .stepc{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:var(--shadow); display:grid; gap:12px; align-content:start}
@@ -91,9 +105,10 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
 
 <main class="sheet">
   <header class="hero">
-    <p class="eyebrow">Sheet music: only what you need</p>
-    <h1>From a Melody to Its Chords</h1>
-    <p class="intro">Here is a simple song on a staff, one note on most beats. Four questions take you from the page to playing along: what the key signature says, which note the song ends on, which scale and chords belong to the key, and which chord fits each bar. Try each answer yourself before you look.</p>
+    <p class="eyebrow" id="eyebrow">Sheet music: only what you need</p>
+    <h1 id="page-title">From a Melody to Its Chords</h1>
+    <p class="intro" id="intro">A simple song on a staff, and everything you need to play along: the key (from the key signature and the last note), its scale and chords, a chord for every bar, and where the notes lie on the neck.</p>
+    <p class="mode-link" id="mode-link"></p>
   </header>
 
   <div class="panel">
@@ -109,9 +124,12 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
         <p class="now" id="song-by"></p>
       </div>
     </div>
+    <div class="keycard" id="keycard" hidden></div>
+    <div class="kk-links" id="kk-links" hidden></div>
     <div class="transport" role="group" aria-label="Playing">
       <button type="button" class="btn main" id="play">▶ Play</button>
       <div class="t-grp"><span class="lab">With</span><div class="seg" id="withSeg" role="group" aria-label="Play with"></div></div>
+      <div class="t-grp"><span class="lab" id="lab-lab">Under the notes</span><div class="seg" id="labSeg" role="group" aria-labelledby="lab-lab"></div></div>
       <div class="t-grp"><label class="lab" for="bpm">Tempo</label><input type="range" id="bpm" min="50" max="160" step="1"><span id="bpm-val"></span></div>
       <div class="t-grp end"><button type="button" class="btn" id="copy-link">Copy link</button></div>
     </div>
@@ -129,7 +147,7 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
     <ul class="legend" id="legend"></ul>
   </section>
 
-  <section class="part" aria-labelledby="part-steps">
+  <section class="part" aria-labelledby="part-steps" id="steps-part">
     <div class="part-head">
       <h2 id="part-steps">Four questions</h2>
       <p>Answer them in order. Each answer shows the right one at once, with the reason.</p>
@@ -200,11 +218,16 @@ const NECK_FRETS = 12;          // frets drawn on the neck
 const POS_FRETS = 4;            // a position = this many frets, one finger per fret (the open position also uses the open strings, frets 0–4)
 const MAX_POSITIONS = 5;        // at most this many positions to pick from
 const SHOW = 'melody';          // what the neck shows at first: 'now' = only the note playing, 'melody' = all notes of the melody, 'scale' = the scale
+const LABELS = 'names';         // what is written at each note at first: 'none', 'names' = note names, 'steps' = steps of the scale (1 to 7), 'frets' = string and fret
+const LABEL_ROW = 'below';      // where that text goes: 'below' or 'above' the notes (the chords are always above)
+// This page has two ways to use it: as a reference (everything shown at once), and as practice (?mode=practice):
+// four questions lead you to the key yourself, and the answers stay hidden until you get there.
+const PRACTICE = window.Link.get('mode') === 'practice';
 const CHORD_VOL = 0.55;         // loudness of the chords against the melody (1 = the same)
 // -----------------------------------------------------------------------------
 
 const $ = id => document.getElementById(id);
-const { keyOf, signs, showName, chordHTML, chordPitches, mod } = window.Keys;
+const { keyOf, signs, showName, chordHTML, chordPitches, mod, LETTERS } = window.Keys;
 const keyTitle = k => T('{root} {name}', { root: k.name, name: T(k.minor ? 'key:minor' : 'key:major').replace('key:', '') });
 const WORDS = { 'sharps:1': '{n} sharp', 'sharps:2': '{n} sharps', 'sharps:5': '{n} sharps', 'flats:1': '{n} flat', 'flats:2': '{n} flats', 'flats:5': '{n} flats' };
 function countText(sig) {
@@ -222,7 +245,7 @@ const linkName = n => n.L + (n.a > 0 ? '#' : n.a < 0 ? 'b' : '');
 
 // ---- State ------------------------------------------------------------------------
 const state = { song: 0, bpm: SONGS[0].bpm, with: 'melody', revealed: false, sel: -1, guess: [], checked: false, preview: -1,
-  pos: 0, show: SHOW, nowI: -1 };
+  pos: 0, show: SHOW, nowI: -1, labels: PRACTICE ? 'none' : LABELS };
 let song, key, music, slots, events, positions = [];
 
 // the usual chords as slots: one entry per chord, with its beats and the chords that count as right
@@ -241,12 +264,16 @@ function loadSong(i, keepTempo) {
   state.song = i; song = SONGS[i]; key = keyOf(song.sig, song.minor);
   if (!keepTempo) state.bpm = song.bpm;
   slots = readSlots(song, key);
-  state.revealed = false; state.sel = -1; state.guess = slots.map(() => -1); state.checked = false; state.preview = -1;
-  if (state.with === 'usual' || state.with === 'yours') state.with = 'melody';
-  if (state.show === 'scale') state.show = 'melody';
+  state.revealed = !PRACTICE; state.answered2 = !PRACTICE; state.sel = -1; state.checked = false; state.preview = -1;
+  state.guess = slots.map(sl => PRACTICE ? -1 : sl.ok[0]);
+  if (PRACTICE) {
+    if (state.with === 'usual' || state.with === 'yours') state.with = 'melody';
+    if (state.show === 'scale') state.show = 'melody';
+    state.labels = 'none';
+  }
   state.pos = 0; state.nowI = -1;
   render();
-  askAll();
+  if (PRACTICE) askAll();
 }
 function loadLink() {
   const id = window.Link.get('song'), bpm = window.Link.get('bpm');
@@ -260,8 +287,13 @@ const saveLink = () => window.Link.set({ song: song.id, bpm: state.bpm });
 // ---- Drawing ----------------------------------------------------------------------
 function render() {
   const wide = $('music').clientWidth > 640;
+  // the places on the neck first: the string-and-fret labels need them
+  events = window.Staff.draw({ sig: song.sig, notes: song.notes }).events;
+  positions = findPositions();
+  if (state.pos >= positions.length) state.pos = 0;
   music = window.Staff.draw({ sig: song.sig, time: song.time, notes: song.notes, perLine: wide ? 4 : 2,
-    width: $('music').clientWidth / (wide ? 13 : 8.5), label: T('The melody of {song}', { song: T(song.title) }) });
+    width: $('music').clientWidth / (wide ? 13 : 8.5), label: T('The melody of {song}', { song: T(song.title) }),
+    [LABEL_ROW]: state.labels === 'none' ? null : noteLabel });
   events = music.events;
   // each line of music, with the chord buttons above its bars
   $('music').innerHTML = music.lines.map((ln, li) => {
@@ -280,6 +312,7 @@ function render() {
     if (v !== null) b.setAttribute('aria-pressed', String(String(v) === b.dataset.v));
   });
   $('withSeg').querySelectorAll('.chip').forEach(b => lock(b, b.dataset.v !== 'melody' && !state.revealed));
+  $('labSeg').querySelectorAll('.chip').forEach(b => { lock(b, b.dataset.v !== 'none' && !state.revealed); b.setAttribute('aria-pressed', String(b.dataset.v === state.labels)); });
   $('t-hint').hidden = state.revealed;
   $('t-hint').innerHTML = T('Your chords, the usual chords and the scale on the neck open once you answer question 2 below, so they do not give the key away.')
     + ` <a href="#q2">${T('Go to question 2 ↓')}</a>`;
@@ -296,12 +329,46 @@ function render() {
   $('s3').classList.toggle('locked', !state.revealed);
   $('s4').classList.toggle('locked', !state.revealed);
   $('to-prog').href = `progressions.html?key=${encodeURIComponent(linkName(key.home))}&scale=${key.minor ? 'minor' : 'major'}`;
+  renderKeyCard();
+  // the same song in the other mode
+  $('mode-link').innerHTML = PRACTICE
+    ? `${T('Just want the answers?')} <a href="melody-to-chords.html?song=${song.id}">${T('The same songs as a reference, everything at once →')}</a>`
+    : `${T('Want to work it out yourself?')} <a href="melody-to-chords.html?mode=practice&song=${song.id}">${T('Practice: find the key step by step →')}</a>`;
   paintSlots();
   paintNotes();
-  positions = findPositions();
-  if (state.pos >= positions.length) state.pos = 0;
   renderNeckBar();
   renderNeck();
+}
+// the text at a note: its name, its step in the scale (♯7 = the 7th step raised), or the string and fret in the chosen position
+function noteLabel(ev) {
+  if (!ev.keys) return '';
+  const k = ev.keys[0];
+  if (state.labels === 'names') return k.name;
+  if (state.labels === 'steps') {
+    const d = mod(LETTERS.indexOf(k.L) - LETTERS.indexOf(key.home.L), 7), diff = mod(k.midi - key.notes[d].pc, 12);
+    return (diff === 1 ? '♯' : diff === 11 ? '♭' : '') + (d + 1);
+  }
+  const p = positions[state.pos] && positions[state.pos].at.get(ev.i);
+  return p ? window.Neck.STRING_NAMES[p.s] + p.f : '';
+}
+// reference: the key of this song in three steps, and links to the pages that go deeper
+function renderKeyCard() {
+  $('keycard').hidden = $('kk-links').hidden = PRACTICE;
+  if (PRACTICE) return;
+  const maj = keyOf(song.sig, false), min = keyOf(song.sig, true), last = events[events.length - 1].keys[0];
+  const of = q => key.chords.filter(c => c.q === q && !c.extra).map(c => c.name).join(' ');
+  const card = (n, title, text) => `<div class="kk"><span class="sn">${n}</span><h3>${T(title)}</h3><p>${text}</p></div>`;
+  $('keycard').innerHTML = card(1, 'Key signature', (song.sig ? `${countText(song.sig)}: ${signList(song.sig)}` : T('No sharps or flats'))
+      + ` → <b>${keyTitle(maj)}</b> ${T('or')} <b>${keyTitle(min)}</b>`)
+    + card(2, 'The last note', T('Ends on {note}, the home note of {key}.', { note: `<b>${last.name}</b>`, key: `<b>${keyTitle(key)}</b>` }))
+    + card(3, 'The scale and the chords', T('{notes}. Major chords: {maj}. Minor chords: {min}. Diminished: {dim}.',
+      { notes: key.notes.map(n => n.name).join(' '), maj: `<b>${of('maj')}</b>`, min: `<b>${of('min')}</b>`, dim: of('dim') })
+      + (key.minor ? ' ' + T('In minor songs the V chord is often major ({chord}): look for the sign in front of {note} in the melody.',
+        { chord: `<b>${key.chords[7].name}</b>`, note: showName(key.chords[7].third.L, key.chords[7].third.a, true) }) : ''));
+  const q = `?key=${encodeURIComponent(linkName(key.home))}&scale=${key.minor ? 'minor' : 'major'}`;
+  $('kk-links').innerHTML = `<a class="btn" href="key-signatures.html?sig=${song.sig}&end=${key.minor ? 'minor' : 'major'}">${T('This key signature in detail →')}</a>`
+    + `<a class="btn" href="harmonized-scale.html${q}">${T('The chords of this key on the neck →')}</a>`
+    + `<a class="btn" href="progressions.html${q}">${T('Progressions in this key →')}</a>`;
 }
 const lock = (b, on) => { b.classList.toggle('lock', on); b.setAttribute('aria-disabled', String(on)); };
 // the first bar of line li
@@ -492,7 +559,17 @@ function stop() {
 
 // ---- Controls ---------------------------------------------------------------------
 $('songs').innerHTML = SONGS.map((s, i) => chip('song', i, T(s.title), T('{time} · {n} bars', { time: s.time.join('/'), n: s.chords.split('|').length }))).join('');
-$('withSeg').innerHTML = chip('with', 'melody', T('Melody only'), '') + chip('with', 'yours', T('Your chords'), '') + chip('with', 'usual', T('Usual chords'), '');
+$('withSeg').innerHTML = chip('with', 'melody', T('Melody only'), '') + (PRACTICE ? chip('with', 'yours', T('Your chords'), '') : '') + chip('with', 'usual', T('Usual chords'), '');
+$('labSeg').innerHTML = chip('labels', 'none', T('Nothing'), '') + chip('labels', 'names', T('Notes'), '') + chip('labels', 'steps', T('Steps'), '') + chip('labels', 'frets', T('Frets'), '');
+$('lab-lab').textContent = T(LABEL_ROW === 'above' ? 'Above the notes' : 'Under the notes');
+$('steps-part').hidden = !PRACTICE;
+if (PRACTICE) {
+  $('eyebrow').textContent = T('Practice');
+  $('page-title').textContent = T('Find the Key of a Song');
+  document.title = T('Find the Key of a Song') + ' · Triad Atlas';
+  $('intro').textContent = T('Here is a simple song on a staff, one note on most beats. Four questions take you from the page to playing along: what the key signature says, which note the song ends on, which scale and chords belong to the key, and which chord fits each bar. Try each answer yourself before you look.');
+}
+
 $('play').textContent = '▶ ' + T('Play');
 
 document.addEventListener('click', e => {
@@ -502,10 +579,16 @@ document.addEventListener('click', e => {
     if (c.dataset.act === 'song') { loadSong(+c.dataset.v); saveLink(); }
     else if (c.dataset.act === 'with') { stop(); state.with = c.dataset.v; render(); }
     else if (c.dataset.act === 'pos') { state.pos = +c.dataset.v; renderNeckBar(); renderNeck(); scrollNeck(); }
+    else if (c.dataset.act === 'labels') { state.labels = c.dataset.v; render(); }
     else if (c.dataset.act === 'show') { state.show = c.dataset.v; renderNeckBar(); renderNeck(); scrollNeck(); }
     return;
   }
   const sl = e.target.closest('.slot');
+  if (sl && !PRACTICE) {
+    const g = state.guess[+sl.dataset.slot];
+    if (g >= 0) { window.Sound.notes(chordPitches(key.chords[g]), { gap: 0.035, vol: 0.9 }); state.preview = state.preview === g ? -1 : g; paintNotes(); refreshPalette(); }
+    return;
+  }
   if (sl) { state.preview = -1; state.sel = state.sel === +sl.dataset.slot ? -1 : +sl.dataset.slot; paintSlots(); paintNotes(); refreshPalette(); return; }
   const kc = e.target.closest('#palette [data-chord]');
   if (kc) {
