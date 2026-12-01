@@ -39,6 +39,21 @@
 .sigs .chip{padding:6px 2px; font-size:15px}
 .sigs .chip small{font-size:10px; letter-spacing:-.02em}
 .sigs .chip.zero:not([aria-pressed="true"]){background:var(--surface)}
+/* the neck: scale shapes, one octave from the home note on a chosen string.
+   The colour of a shape = the string it starts on. Change the four colours here. */
+:root{--sh0:#7FB2F0; --sh1:#79D29E; --sh2:#C9A0F2; --sh3:#F2BE57}
+.neck-bar{display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px}
+.neck-bar .grp2{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; min-width:0}
+.neck-bar .lab{margin:0}
+.neck-bar .chip{min-height:36px; padding:4px 12px}
+.nk-m.sh0 .nk-dot{fill:var(--sh0)} .nk-m.sh1 .nk-dot{fill:var(--sh1)} .nk-m.sh2 .nk-dot{fill:var(--sh2)} .nk-m.sh3 .nk-dot{fill:var(--sh3)}
+.nk-m.sh0 .nk-txt,.nk-m.sh1 .nk-txt,.nk-m.sh2 .nk-txt,.nk-m.sh3 .nk-txt{fill:var(--on-dot); font-weight:700}
+.nk-m.root.sh0 .nk-dot,.nk-m.root.sh1 .nk-dot,.nk-m.root.sh2 .nk-dot,.nk-m.root.sh3 .nk-dot{fill:var(--root); stroke-width:3.5}
+.nk-m.root.sh0 .nk-dot{stroke:var(--sh0)} .nk-m.root.sh1 .nk-dot{stroke:var(--sh1)} .nk-m.root.sh2 .nk-dot{stroke:var(--sh2)} .nk-m.root.sh3 .nk-dot{stroke:var(--sh3)}
+.nk-m.root.sh0 .nk-txt,.nk-m.root.sh1 .nk-txt,.nk-m.root.sh2 .nk-txt,.nk-m.root.sh3 .nk-txt{fill:var(--on-root)}
+.nk-m.out{opacity:.3}
+.sw.sh0{background:var(--sh0)} .sw.sh1{background:var(--sh1)} .sw.sh2{background:var(--sh2)} .sw.sh3{background:var(--sh3)}
+.sw.out{background:var(--scale); opacity:.4}
 .mode-link{margin:0; font-size:14.5px; color:var(--muted)}
 .mode-link a{color:var(--accent); font-weight:600}
 /* the other ways to pick a key signature (PICKER in the script): big tiles in a grid or in rows, or the circle of fifths */
@@ -192,14 +207,12 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
       <div class="paper" id="chord-staff"></div>
       <div class="kchords" id="chords" role="group" aria-label="Chords of the key"></div>
       <p class="sum" id="chords-sum"></p>
+      <div class="neck-bar" role="group" aria-label="The neck">
+        <div class="grp2"><span class="lab">On the neck</span><div class="seg" id="neckView" role="group" aria-label="On the neck"></div></div>
+        <div class="grp2" id="fromGrp"><span class="lab">The shape starts on the string</span><div class="seg" id="neckFrom" role="group" aria-label="The shape starts on the string"></div></div>
+      </div>
       <div class="neck-wrap" id="neck"></div>
-      <ul class="legend">
-        <li><span class="sw root"></span>The home note, or the root of the chosen chord</li>
-        <li><span class="sw scl"></span>Other notes of the scale</li>
-        <li><span class="sw tri"></span>3 and 5 of the chosen chord</li>
-        <li><span class="sw c3"></span>♭3: minor third</li>
-        <li><span class="sw c5"></span>♭5: diminished fifth</li>
-      </ul>
+      <ul class="legend" id="neck-legend"></ul>
       <div class="links">
         <a class="btn" id="to-key" href="harmonized-scale.html">These chords on three strings: Chords of a key →</a>
         <a class="btn" id="to-prog" href="progressions.html">Play them in a progression →</a>
@@ -289,7 +302,11 @@ const PRACTICE = window.Link.get('mode') === 'practice';
 const PICKER = 'rows';
 const EASY_MAX = 3;             // practice "up to 3": key signatures with at most this many sharps or flats
 const COME_BACK = 3;            // a missed question comes back after this many other questions
-const NECK_FRETS = 12;          // frets drawn on the neck
+const NECK_FRETS = 15;          // frets drawn on the neck (15, so that every scale shape fits, also those starting high up)
+// What the neck shows at first: 'all' = every note of the scale, 'one' = one shape (one octave from the home note,
+// starting on the string SHAPE_STRING: 0 = low E, 1 = A, 2 = D, 3 = G), 'shapes' = all shapes, each in its own colour
+const NECK_VIEW = 'all';
+const SHAPE_STRING = 0;
 const SCALE_GAP = 0.3;          // seconds between two notes when the scale plays
 // The music in "Where to look" (how notes are written: see the top of notation.js)
 const EXAMPLE = { sig: 1, time: [4, 4], notes: 'D5 B4 G4 B4 | A4 F4 D4h | G4w' };
@@ -372,14 +389,17 @@ $('where').addEventListener('click', e => {
 $('terms').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) showPart(b.dataset.part); });
 
 // ---- 2. Every key signature -------------------------------------------------------
-const state = { sig: START_SIG, minor: false, labels: 'notes', chord: -1 };
+const state = { sig: START_SIG, minor: false, labels: 'notes', chord: -1, neck: NECK_VIEW, from: SHAPE_STRING };
 function loadLink() {
   const sig = window.Link.get('sig'), end = window.Link.get('end'), labels = window.Link.get('labels');
   if (sig !== null && /^-?\d$/.test(sig) && Math.abs(+sig) <= 7) state.sig = +sig;
   if (end === 'minor' || end === 'major') state.minor = end === 'minor';
   if (labels === 'notes' || labels === 'steps') state.labels = labels;
+  const neck = window.Link.get('neck'), from = window.Link.get('from');
+  if (['all', 'one', 'shapes'].includes(neck)) state.neck = neck;
+  if (from !== null && /^[0-3]$/.test(from)) state.from = +from;
 }
-const saveLink = () => window.Link.set({ sig: state.sig, end: state.minor ? 'minor' : 'major', labels: state.labels });
+const saveLink = () => window.Link.set({ sig: state.sig, end: state.minor ? 'minor' : 'major', labels: state.labels, neck: state.neck, from: state.from });
 loadLink();
 
 // the key signature picker (see PICKER at the top)
@@ -507,15 +527,43 @@ function renderKey() {
   $('to-key').href = 'harmonized-scale.html' + q;
   $('to-prog').href = 'progressions.html' + q;
 }
+// A scale shape: one octave, from the home note on string s0 up to the next home note, played in one place on the neck
+// (the frets from one below the home note to three above it, or 0 to 4 for an open string). Each note goes on the
+// lowest string where it fits, so the shape climbs across the strings like a fingering. One shape for every place
+// of the home note on that string; a shape that would run off the neck is left out.
+function shapesFrom(key, s0) {
+  const TUNING = window.Neck.TUNING, steps = key.notes.map(n => mod(n.pc - key.home.pc, 12)).concat(12), out = [];
+  for (let f0 = mod(key.home.pc - TUNING[s0], 12); f0 <= NECK_FRETS; f0 += 12) {
+    const lo = Math.max(0, f0 - 1), hi = f0 === 0 ? 4 : f0 + 3, places = [];
+    let s = s0;
+    for (const st of steps) {
+      const midi = TUNING[s0] + f0 + st;
+      let at = null;
+      for (let k = s; k < 6 && !at; k++) { const f = midi - TUNING[k]; if (f >= lo && f <= hi && f <= NECK_FRETS) at = { s: k, f }; }
+      if (!at) break;
+      places.push(at); s = at.s;
+    }
+    if (places.length === steps.length) out.push(places);
+  }
+  return out;
+}
 function renderNeck(key) {
   const ch = state.chord >= 0 ? key.chords[state.chord] : null;
   const marks = [];
+  // which shape each place belongs to: the home note a shape starts on takes that shape's colour,
+  // elsewhere the first shape wins where two shapes meet
+  const shapeOf = new Map(), starts = state.neck === 'one' ? [state.from] : state.neck === 'shapes' ? [0, 1, 2, 3] : [];
+  const shapes = starts.flatMap(s0 => shapesFrom(key, s0).map(places => ({ s0, places })));
+  shapes.forEach(({ s0, places }) => shapeOf.set(places[0].s + ':' + places[0].f, s0));
+  shapes.forEach(({ s0, places }) => places.forEach(p => { if (!shapeOf.has(p.s + ':' + p.f)) shapeOf.set(p.s + ':' + p.f, s0); }));
   key.notes.forEach(n => window.Neck.placesOf(n.pc, NECK_FRETS).forEach(p => {
     let cls = n === key.home ? 'root' : '';
+    const sh = shapeOf.get(p.s + ':' + p.f);
     if (ch) {
       const t = ch.pcs.indexOf(n.pc);
       cls = t === 0 ? 'root' : t === 1 ? (ch.q === 'maj' ? 'tri' : 'c3') : t === 2 ? (ch.q === 'dim' ? 'c5' : 'tri') : 'dim';
-    }
+      if (state.neck === 'one' && sh === undefined) cls += ' out';
+    } else if (starts.length) cls += sh === undefined ? ' out' : ' sh' + sh;
     marks.push({ s: p.s, f: p.f, cls, txt: state.labels === 'notes' ? n.name : n.deg });
   }));
   // the raised 7th of the major V chord in minor is not a scale note: show it only with that chord
@@ -523,6 +571,21 @@ function renderNeck(key) {
     txt: state.labels === 'notes' ? window.Keys.noteName(ch.third.L, ch.third.a) : '7' }));
   $('neck').innerHTML = window.Neck.svg(marks, { frets: NECK_FRETS,
     label: ch ? T('The {key} scale on the neck, with the notes of {chord}', { key: keyTitle(key), chord: ch.name }) : T('The {key} scale on the neck', { key: keyTitle(key) }) });
+  // the switches above the neck, and the legend under it
+  const STR = ['E', 'A', 'D', 'G'];
+  $('neckView').innerHTML = chip('neck', 'all', T('Every note'), T('all strings')) + chip('neck', 'one', T('One shape'), T('one octave'))
+    + chip('neck', 'shapes', T('All shapes'), T('each in its colour'));
+  $('neckFrom').innerHTML = STR.map((L, i) => chip('from', i, L, T('string {n}', { n: 6 - i }))).join('');
+  $('fromGrp').hidden = state.neck !== 'one';
+  document.querySelectorAll('#neckView .chip, #neckFrom .chip').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.v === String(b.dataset.act === 'neck' ? state.neck : state.from))));
+  const li = (cls, text, vars) => `<li><span class="sw ${cls}"></span>${T(text, vars)}</li>`;
+  const shapeLi = i => li('sh' + i, 'One octave from {note} on the {string} string', { note: key.home.name, string: STR[i] });
+  $('neck-legend').innerHTML = ch
+    ? li('root', 'The root of the chosen chord') + li('tri', '3 and 5 of the chosen chord') + li('c3', '♭3: minor third') + li('c5', '♭5: diminished fifth')
+      + li('out', 'Other notes of the scale')
+    : li('root', 'The home note') + (state.neck === 'all' ? li('scl', 'Other notes of the scale')
+      : (state.neck === 'one' ? shapeLi(state.from) : [0, 1, 2, 3].map(shapeLi).join('')) + li('out', state.neck === 'one' ? 'Outside the shape' : 'Not in a whole shape'));
 }
 
 let playing = [];
@@ -540,12 +603,14 @@ function playScale() {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
-  if (!b || !b.closest('.panel') || b.closest('#levels, #qtypes')) return;
+  if (!b || !b.closest('.panel, .neck-bar') || b.closest('#levels, #qtypes')) return;
   const a = b.dataset.act, v = b.dataset.v;
   if (a === 'sig') { state.sig = +v; state.chord = -1; }
   else if (a === 'key') { const [s, m] = v.split(':'); state.sig = +s; state.minor = m === '1'; state.chord = -1; }
   else if (a === 'minor') { state.minor = v === '1'; state.chord = -1; }
   else if (a === 'labels') state.labels = v;
+  else if (a === 'neck') state.neck = v;
+  else if (a === 'from') state.from = +v;
   renderKey();
   saveLink();
 });
