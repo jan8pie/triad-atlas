@@ -39,6 +39,8 @@
 .sigs .chip{padding:6px 2px; font-size:15px}
 .sigs .chip small{font-size:10px; letter-spacing:-.02em}
 .sigs .chip.zero:not([aria-pressed="true"]){background:var(--surface)}
+.mode-link{margin:0; font-size:14.5px; color:var(--muted)}
+.mode-link a{color:var(--accent); font-weight:600}
 /* the other ways to pick a key signature (PICKER in the script): big tiles in a grid or in rows, or the circle of fifths */
 .sigs.grid,.sigs.rows{gap:6px; padding:6px}
 .sigs.grid{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -138,9 +140,10 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
 
 <main class="sheet">
   <header class="hero">
-    <p class="eyebrow">Sheet music: only what you need</p>
-    <h1>Key Signatures</h1>
-    <p class="intro">The sharps (♯) or flats (♭) right after the clef, at the start of every line of music, are the key signature. They tell you which notes are raised or lowered all the way through, and so they tell you the key of the song: the scale to play over it and which of its chords are major and which minor. You do not need to read every note for this. Count the signs, look at the last note, and you know where you are.</p>
+    <p class="eyebrow" id="eyebrow">Sheet music: only what you need</p>
+    <h1 id="page-title">Key Signatures</h1>
+    <p class="intro" id="intro">The sharps (♯) or flats (♭) right after the clef, at the start of every line of music, are the key signature. They tell you which notes are raised or lowered all the way through, and so they tell you the key of the song: the scale to play over it and which of its chords are major and which minor. You do not need to read every note for this. Count the signs, look at the last note, and you know where you are.</p>
+    <p class="mode-link" id="mode-link"></p>
   </header>
 
   <!-- 1. Where to look -->
@@ -263,6 +266,7 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
     <div class="panel">
       <section class="controls" aria-label="Practice settings">
         <div class="grp"><h2 class="lab">Key signatures</h2><div class="seg" id="levels" role="group" aria-label="Key signatures in the questions"></div></div>
+        <div class="grp"><h2 class="lab">Questions</h2><div class="seg" id="qtypes" role="group" aria-label="Kinds of questions"></div></div>
       </section>
     </div>
     <div class="quiz" id="quiz-all"></div>
@@ -274,6 +278,8 @@ a.btn{display:inline-flex; align-items:center; text-decoration:none}
 <script>
 // ---- Settings you can change ------------------------------------------------
 const START_SIG = 1;            // key signature shown when the page opens: 1 = one sharp, -1 = one flat, 0 = none
+// The page is a reference; with ?mode=practice it shows only the quiz (it has its own place in the menu, under Practice).
+const PRACTICE = window.Link.get('mode') === 'practice';
 // How the key signatures are laid out to pick from:
 //   'strip'  = one row, flats on the left, sharps on the right
 //   'grid'   = big tiles in three rows of five, no sharps or flats in the middle
@@ -534,7 +540,7 @@ function playScale() {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
-  if (!b || !b.closest('.panel') || b.closest('#levels')) return;
+  if (!b || !b.closest('.panel') || b.closest('#levels, #qtypes')) return;
   const a = b.dataset.act, v = b.dataset.v;
   if (a === 'sig') { state.sig = +v; state.chord = -1; }
   else if (a === 'key') { const [s, m] = v.split(':'); state.sig = +s; state.minor = m === '1'; state.chord = -1; }
@@ -692,25 +698,49 @@ function makeQuiz(el, types, withLevel) {
   next.addEventListener('click', ask);
   ask();
 }
-let quizLevel = EASY_MAX;
+let quizLevel = EASY_MAX, quizTypes = 'all';
+const TYPES = { all: ['major', 'minor', 'end', 'count'], major: ['major'], minor: ['minor'], end: ['end'], count: ['count'] };
+const mixQuiz = () => makeQuiz($('quiz-all'), TYPES[quizTypes], true);
+$('qtypes').innerHTML = chip('qt', 'all', T('Mixed'), '') + chip('qt', 'major', T('Major key'), '') + chip('qt', 'minor', T('Minor key'), '')
+  + chip('qt', 'end', T('Last note'), '') + chip('qt', 'count', T('How many signs'), '');
+function markTypes() { $('qtypes').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === quizTypes))); }
+$('qtypes').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  quizTypes = b.dataset.v; markTypes(); mixQuiz();
+});
+markTypes();
 $('levels').innerHTML = chip('level', EASY_MAX, T('Up to {n} ♯ or ♭', { n: EASY_MAX }), T('the common ones')) + chip('level', 7, T('All'), T('up to 7 ♯ or ♭'));
 function markLevel() { $('levels').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === quizLevel))); }
 $('levels').addEventListener('click', e => {
   const b = e.target.closest('.chip');
   if (!b) return;
-  quizLevel = +b.dataset.v; markLevel();
-  makeQuiz($('quiz-all'), ['major', 'minor', 'end', 'count'], true);
+  quizLevel = +b.dataset.v; markLevel(); mixQuiz();
 });
 markLevel();
 
 $('foot').textContent = T('Note names are international: B is the Slovak H and B♭ the Slovak B. Guitar music is written one octave higher than it sounds, so that the notes sit on the staff; the sound you hear is the real guitar pitch. The music symbols come from the Bravura font (SIL Open Font License).');
 
 // ---- Drawing everything, and again when the width changes ---------------------------
-function drawAll() { drawWhere(); renderKey(); drawExamples(); }
-drawAll();
-makeQuiz($('quiz-tricks'), ['major', 'minor'], false);
-makeQuiz($('quiz-end'), ['end'], false);
-makeQuiz($('quiz-all'), ['major', 'minor', 'end', 'count'], true);
+function drawAll() { if (!PRACTICE) { drawWhere(); renderKey(); drawExamples(); } }
+// reference: everything to look up, no questions; practice: only the quiz
+const sectionOf = id => $(id).closest('section.part');
+['part-where', 'part-all', 'part-tricks', 'part-end'].forEach(id => { sectionOf(id).hidden = PRACTICE; });
+sectionOf('part-quiz').hidden = !PRACTICE;
+sectionOf('part-quiz').querySelector('.part-head').hidden = true;   // the page title says it already
+$('find').hidden = true;
+$('quiz-tricks').hidden = $('quiz-end').hidden = true;
+if (PRACTICE) {
+  $('eyebrow').textContent = T('Practice');
+  $('page-title').textContent = T('Key Signature Quiz');
+  document.title = T('Key Signature Quiz') + ' · Triad Atlas';
+  $('intro').textContent = T('Questions about key signatures, one at a time. Answer first, then read why. A question you miss comes back a few questions later. Pick which kind of question you want, or mix them all.');
+  $('mode-link').innerHTML = `${T('Want to look something up?')} <a href="key-signatures.html">${T('Key signatures: the reference →')}</a>`;
+  mixQuiz();
+} else {
+  $('mode-link').innerHTML = `${T('Want to test yourself?')} <a href="key-signatures.html?mode=practice">${T('Practice: the key signature quiz →')}</a>`;
+  drawAll();
+}
 let lastW = window.innerWidth;
 window.addEventListener('resize', () => {
   if (Math.abs(window.innerWidth - lastW) < 40) return;

@@ -20,7 +20,11 @@
     ] },
     { label: 'Sheet music', pages: [
       { href: 'key-signatures.html',   label: 'Key signatures',  note: 'The sharps or flats tell you the key' },
-      { href: 'melody-to-chords.html', label: 'From melody to chords', note: 'Find the key and the chords of a song' }
+      { href: 'melody-to-chords.html', label: 'From melody to chords', note: 'A song with its key, chords and notes on the neck' }
+    ] },
+    { label: 'Practice', pages: [
+      { href: 'key-signatures.html?mode=practice', label: 'Key signature quiz', note: 'Name the key from the sharps or flats' },
+      { href: 'melody-to-chords.html?mode=practice', label: 'Find the key of a song', note: 'Four questions, step by step' }
     ] }
   ];
   const SITE_NAME = 'Triad Atlas';
@@ -178,8 +182,12 @@
   const CARET = '<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function buildBar() {
-    const here = location.pathname.split('/').pop() || 'index.html';
-    const isHere = p => (p.href === './' ? 'index.html' : p.href) === here;
+    // the page open now: its file name, and ?mode= (practice pages share a file with their reference page)
+    const here = location.pathname.split('/').pop() || 'index.html', mode = new URLSearchParams(location.search).get('mode') || '';
+    const isHere = p => {
+      const [path, query] = (p.href === './' ? 'index.html' : p.href).split('?');
+      return path === here && (new URLSearchParams(query || '').get('mode') || '') === mode;
+    };
     const groups = MENU.map((g, i) => {
       const on = g.pages.some(isHere);
       const links = g.pages.map(p => `<a href="${p.href}"${isHere(p) ? ' aria-current="page"' : ''}><b>${T(p.label)}</b><small>${T(p.note)}</small></a>`).join('');
