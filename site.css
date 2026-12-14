@@ -263,6 +263,47 @@ h1{font:700 clamp(36px,6.2vw,58px)/1.02 var(--font-display); letter-spacing:-.02
   .card.go .cb-new{animation:cb-pop-b .55s ease-out both}
 }
 
+/* ---- piano keyboard (piano.js) ----
+   Everything with the class piano-seg is hidden until the Piano switch is on. The keys keep their ivory and black
+   colours in the dark mode too; the dots use the same colours as the guitar (--root, --c3, --c7 ...). */
+html:not(.piano-on) .piano-seg{display:none}
+.kb{display:block; width:100%; height:auto; margin-inline:auto; overflow:visible}
+.kb-white{fill:#F6F0E3; stroke:#2A201A; stroke-width:1.2}
+.kb-black{fill:#17110E; stroke:#2A201A; stroke-width:1}
+.kb-c{fill:#9A8E80; font:600 7.5px var(--font-mono); text-anchor:middle}
+.kb-dot{stroke:#1A140F; stroke-width:1.5}
+.kb-scl{fill:var(--scale)}
+.kb-ring{fill:none; stroke:var(--root); stroke-width:3}
+.kb-ghost{fill:none; stroke:#8F8376; stroke-width:1.6; stroke-dasharray:3 2.5}
+.kb-txt{fill:var(--on-dot); font:700 9.5px var(--font-mono); text-anchor:middle; pointer-events:none}
+.kb-txt.root{fill:var(--on-root)}
+.kb-txt.s{fill:var(--scale-ink); font-weight:500; font-size:8px}
+.kb-below{fill:var(--tri); font:600 11px var(--font-mono); text-anchor:middle}
+.kb-below.sub{fill:var(--board-ink); font-weight:400; font-size:10px}
+/* a keyboard on its own (under a fretboard) */
+.kb-wrap{background:linear-gradient(180deg, var(--board-hi), var(--board)); border:1px solid var(--line); border-radius:16px; padding:14px 12px; box-shadow:var(--shadow); overflow-x:auto}
+/* a long keyboard keeps its keys at least 30px wide and scrolls sideways on a narrow screen, like the fretboard */
+.kb-wrap .kb{max-width:760px; min-width:calc(var(--keys, 14) * 30px)}
+/* the chord pages: a keyboard per chord type, the root picked above them */
+.kb-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 20px}
+.kb-head > div{flex:1 1 420px; min-width:0}
+.kb-hide{flex:none}
+.kb-roots{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); max-width:720px}
+.kb-roots .chip{padding:6px 2px; min-height:38px; font-size:13px}
+.cards.kb-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.kb-card{padding:12px 12px 10px}
+.kb-card .kb{max-width:340px}
+@keyframes kb-slide{0%{transform:translate(var(--dx,0px),var(--dy,0px))} 100%{transform:none}}
+@media (prefers-reduced-motion: no-preference){
+  .kb-mv{animation:kb-slide .55s cubic-bezier(.3,1.2,.5,1) both}
+  .kb-new{transform-box:fill-box; transform-origin:center; animation:cb-pop-a .5s ease-out both}
+}
+@media (max-width:640px){
+  .kb-roots{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kb-card .kb{max-width:300px}
+  .kb-wrap{padding:10px 6px}
+}
+
 .foot{margin:0; color:var(--muted); font-size:13px; max-width:80ch; padding-top:20px; border-top:1px solid var(--line)}
 
 @media (max-width:560px){

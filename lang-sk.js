@@ -91,6 +91,29 @@ window.TRIAD_SK = {
   'Show moves': 'Zobraziť pohyby',
   'String set': 'Skupina strún',
 
+  // ---- Klavír (piano.js a časť „Na klavíri“ na stránkach s akordmi) ----------
+  'Piano': 'Klavír',
+  'Piano keyboard': 'Klávesnica klavíra',
+  'keys under the guitar': 'klávesy pod gitarou',
+  'guitar only': 'len gitara',
+  'On the piano': 'Na klavíri',
+  'Hide piano': 'Skryť klavír',
+  'Root on the piano': 'Základný tón na klavíri',
+  'The same chords on a keyboard, built on one root. Every key is one semitone, like one fret on a string. Under each key: the note name and how many keys (semitones) it lies above the root. Click a keyboard to hear it.':
+    'Tie isté akordy na klávesnici, postavené na jednom základnom tóne. Každý kláves je jeden poltón (semitone), ako jeden pražec na strune. Pod klávesom je názov tónu a o koľko klávesov (poltónov) leží nad základným tónom. Kliknutím na klávesnicu si akord vypočuješ.',
+  'Play {chord} on the piano: {notes}': 'Zahrať {chord} na klavíri: {notes}',
+  '{chord} on the piano: {notes}': '{chord} na klavíri: {notes}',
+  // Trojzvuky
+  'The selected shape, in its inversion colour': 'Vybraný tvar vo farbe svojho obratu',
+  'Other notes of the scale': 'Ostatné tóny stupnice',
+  'The selected shape from low to high: {notes}. From one note to the next: {steps} keys (semitones), the same as frets on one string.':
+    'Vybraný tvar od najnižšieho tónu po najvyšší: {notes}. Od tónu k tónu: {steps} klávesov (poltónov), rovnako ako pražcov na jednej strune.',
+  // Akordy tóniny a Postupy
+  'The same chord at the same pitch as on the guitar. The keys reach from the lowest open string of the chosen strings to the highest fret, so moving up the neck is moving to the right on the keyboard. The quiet dots are the other notes of the key.':
+    'Ten istý akord v rovnakej výške ako na gitare. Klávesy siahajú od najnižšej prázdnej struny vybraných strún po najvyšší pražec, takže pohyb hore po hmatníku je pohyb doprava po klávesnici. Tlmené bodky sú ostatné tóny tóniny.',
+  'The same chord at the same pitch as on the guitar. The keys reach from the lowest open string of the chosen strings to the highest fret. Watch how few keys change from one chord to the next. The quiet dots are the other notes of the key.':
+    'Ten istý akord v rovnakej výške ako na gitare. Klávesy siahajú od najnižšej prázdnej struny vybraných strún po najvyšší pražec. Všimni si, aké málo klávesov sa mení z akordu na akord. Tlmené bodky sú ostatné tóny tóniny.',
+
   // ---- Trojzvuky (index.html) -------------------------------------------------
   'Triad Atlas · guitar triads and chord shapes': 'Triad Atlas · gitarové trojzvuky a tvary akordov',
   'Interactive guitar fretboard: every major, minor, diminished and augmented triad shape and inversion, with the scale it comes from.':

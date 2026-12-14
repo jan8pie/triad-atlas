@@ -9,10 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<!-- site.css = the shared look (colours, fonts, buttons, chord boxes). lang-sk.js = all Slovak texts. site.js = the top menu, the EN/SK switch and the light/dark button. -->
+<!-- site.css = the shared look (colours, fonts, buttons, chord boxes). lang-sk.js = all Slovak texts. site.js = the top menu, the EN/SK switch and the light/dark button. piano.js = the piano keyboard that can be switched on. -->
 <link rel="stylesheet" href="site.css">
 <script src="lang-sk.js"></script>
 <script src="site.js"></script>
+<script src="piano.js"></script>
 <style>
 /* Only this page: six chord boxes per root string. Small screens: major family on top, minor family below. */
 @media (min-width:1000px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -32,6 +33,7 @@
     <div class="grp"><h2 class="lab">Root on string</h2><div class="seg" id="strs" role="group" aria-label="Root string"></div></div>
     <div class="grp"><h2 class="lab">Numbers in the dots</h2><div class="seg" id="labels" role="group" aria-label="Dot labels"></div></div>
     <div class="grp"><h2 class="lab">Moves from the major shape</h2><div class="seg" id="moves" role="group" aria-label="Show moves"></div></div>
+    <div class="grp"><h2 class="lab">Piano</h2><div class="seg" data-piano-switch></div></div>
   </section>
 
   <ul class="legend">
@@ -46,6 +48,8 @@
   </div>
 
   <div id="bands" class="bands"></div>
+
+  <section class="part piano-seg" id="piano" aria-label="Piano keyboard"></section>
 
   <p class="foot" id="foot"></p>
 </main>
@@ -188,6 +192,9 @@ function render() {
     }).join('');
     return `<section class="band" aria-label="${T(shape.title)}"><div class="band-head"><h2>${T(shape.title)}</h2><p>${T(shape.note)}</p></div><div class="cards">${cards}</div></section>`;
   }).join('');
+  // the same chord types on the piano (piano.js), their notes taken from the shapes with the root on the E string
+  window.Piano.formulas($('piano'), CHORD_TYPES.map(t => ({ suffix: nameHTML(t).slice(1), plain: plainName(t).slice(1),
+    degs: SHAPES[0].chords[t.key].frets.map((f, k) => f === null ? null : degreeOf(SHAPES[0], k, f)) })), { moves: state.moves });
   $('foot').textContent = T('Standard tuning (E A D G B e). The X next to each box marks the root fret. Clicking a box plays it with the root on fret {list}.', { list: SHAPES.map(sh => T('{fret} of the {s} string ({note})', { fret: sh.play, s: STRING_NAMES[sh.root], note: NOTE_NAMES[(TUNING[sh.root] + sh.play) % 12] })).join(', ') })
     + ' ' + T('Good to know: X6 has the same four notes as the minor seventh chord three frets lower, for example C6 (C E G A) and Am7 (A C E G).');
 }
