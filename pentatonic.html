@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pentatonic &amp; Target Notes · Triad Atlas</title>
+<meta name="description" content="The pentatonic scale on guitar: its five boxes and how they link up along the neck, with the notes of the chord that is playing lit up, so you can land on them while you improvise over a progression.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23211915'/%3E%3Cpath d='M7 20.5 14 13l7-5.5' fill='none' stroke='%23BDB4A3' stroke-width='1.6'/%3E%3Ccircle cx='7' cy='20.5' r='3.6' fill='%23FF3B3B'/%3E%3Ccircle cx='14' cy='13' r='3.6' fill='%23F4ECDA'/%3E%3Ccircle cx='21' cy='7.5' r='3.6' fill='%23F4ECDA'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- site.css = the shared look (colours, fonts, buttons, chord boxes). lang-sk.js = all Slovak texts. site.js = the top menu, the EN/SK switch, the light/dark button and the sound. piano.js = the piano keyboard that can be switched on. -->
+<link rel="stylesheet" href="site.css">
+<script src="lang-sk.js"></script>
+<script src="site.js"></script>
+<script src="piano.js"></script>
+<style>
+/* Only this page: the neck with the five boxes, the play bar and the box diagrams. Everything shared is in site.css. */
+/* The notes of the chosen box: the same turquoise as the positions on the Key signatures page. */
+:root{--pos:#5CCDB9}
+.roots{display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; padding:4px; background:var(--chip); border-radius:13px}
+.roots .chip{padding:7px 2px; font-size:13px}
+.roots .chip small{font-size:9.5px; letter-spacing:-.02em}
+.progs .chip{flex:1 1 150px}
+.own{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; color:var(--muted); font-size:13.5px}
+.own input{width:150px; min-height:38px; padding:6px 10px; border:1px solid var(--btn-line); border-radius:9px; background:var(--btn); color:var(--ink); font:600 14px/1.2 var(--font-mono)}
+.boxes-seg .chip{flex:1 1 70px}
+.stage{display:grid; gap:12px}
+.stage-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:10px 16px}
+.stage-head > div{min-width:0}
+.stage-head h2{font:700 clamp(24px,3.6vw,34px)/1.15 var(--font-display); letter-spacing:-.02em}
+.now{margin:4px 0 0; color:var(--muted); font-size:14.5px; max-width:70ch}
+.play{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.step{display:flex; align-items:center; gap:6px; margin-right:6px}
+.count{font:500 13px/1.2 var(--font-mono); color:var(--muted); min-width:104px; text-align:center}
+.btn.sq{min-width:42px; padding:8px 0; font-size:20px; line-height:1}
+.btn.main{background:var(--accent); color:var(--accent-ink); min-width:150px}
+.btn.main:hover{filter:brightness(1.1)}
+a.btn{display:inline-flex; align-items:center; text-decoration:none}
+/* the target notes of the chord now, and the next chord */
+.moves{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 0; padding:0; list-style:none; font:500 13px/1.3 var(--font-mono); color:var(--muted)}
+.moves li{display:flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:4px 11px}
+.moves li.lead{border:0; background:none; padding-left:0; font-weight:600; color:var(--ink)}
+.moves li.next{margin-left:10px}
+.moves li b{color:var(--ink)}
+.moves li.stay{border-color:var(--accent)}
+.moves li.stay span{color:var(--accent); font-weight:600}
+/* the play bar: beat lights, tempo, beats per chord, metronome */
+.transport{display:flex; flex-wrap:wrap; align-items:center; gap:12px 26px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 16px; box-shadow:var(--shadow)}
+.transport .lab{margin:0}
+.t-grp{display:flex; align-items:center; gap:10px; min-width:0}
+.t-grp .seg{flex-wrap:nowrap}
+.t-grp .chip{min-height:36px; padding:4px 12px}
+.beats{display:flex; gap:7px}
+.beats i{width:15px; height:15px; border-radius:50%; background:var(--chip); border:1px solid var(--btn-line)}
+.beats i.on{background:var(--accent); border-color:var(--accent)}
+.beats i.on:first-child{background:var(--root); border-color:var(--root)}
+#bpm{width:150px; accent-color:var(--accent)}
+#bpm-val{font:600 13px/1.2 var(--font-mono); min-width:64px}
+.board{background:linear-gradient(180deg, var(--board-hi), var(--board)); border:1px solid var(--line); border-radius:16px; overflow-x:auto; padding:8px 4px; box-shadow:var(--shadow)}
+/* the neck */
+.fb{display:block; width:100%; min-width:800px; height:auto}
+.fb-wood{fill:var(--wood)}
+.fb-wire{stroke:var(--wire); stroke-width:2; opacity:.85}
+.fb-nut{stroke:var(--nut); stroke-width:6}
+.fb-string{stroke:var(--string)}
+.fb-inlay{fill:var(--pearl); opacity:.28}
+.fb-name{fill:var(--board-ink); font:600 12px var(--font-mono); text-anchor:middle}
+.fb-num{fill:var(--board-ink); font:400 11px var(--font-mono); text-anchor:middle; opacity:.55}
+.fb-num.mark{opacity:1; font-weight:600}
+/* the box numbers above the neck (click one to choose that box) and the band of the chosen box */
+.pt-tagg{cursor:pointer}
+.pt-tag{fill:transparent; stroke:var(--board-ink); stroke-opacity:.45; stroke-width:1.2}
+.pt-tag-txt{fill:var(--board-ink); font:600 11px var(--font-mono); text-anchor:middle; pointer-events:none}
+.pt-tagg:hover .pt-tag{stroke:var(--pos); stroke-opacity:1}
+.pt-tagg.on .pt-tag{fill:var(--pos); stroke:var(--pos); stroke-opacity:1}
+.pt-tagg.on .pt-tag-txt{fill:var(--on-dot)}
+.pt-band{fill:var(--pos); fill-opacity:.1; stroke:var(--pos); stroke-opacity:.55; stroke-width:1.5}
+/* the dots: click one to hear it */
+.pt-m{cursor:pointer}
+.pt-dot{stroke:var(--board); stroke-width:1.5}
+.pt-ring{fill:none; stroke:var(--root); stroke-width:3}
+.pt-out{fill:none; stroke:var(--tri); stroke-width:1.4; stroke-dasharray:3 2.5}
+.pt-txt{fill:var(--on-dot); font:700 11px var(--font-mono); text-anchor:middle; pointer-events:none}
+.pt-txt.root{fill:var(--on-root)}
+.pt-txt.s{fill:var(--scale-ink); font-weight:500; font-size:10.5px}
+.f-pos{fill:var(--pos)} .f-scl{fill:var(--scale)}
+/* legend swatches of this page */
+.sw.pos{background:var(--pos)}
+.sw.scl{background:var(--scale); border-color:var(--board)}
+.sw.home{background:var(--pos); border:2.5px solid var(--root)}
+.sw.band{width:20px; border-radius:3px; background:rgba(92,205,185,.22); border:1.5px solid var(--pos)}
+.sw.out{border:1.5px dashed var(--ink)}
+/* the five box diagrams */
+.cards.boxes{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 2px var(--accent), var(--shadow)}
+.cb-dot.f-pos,.cb-dot.f-scl{stroke:var(--board)}
+.cb-ring{fill:none; stroke:var(--root); stroke-width:2.6}
+.cb-out{fill:none; stroke:var(--tri); stroke-width:1.2; stroke-dasharray:2.5 2}
+/* piano: the chord notes that are not in the pentatonic get a dashed edge */
+.kb-dot.kb-out{stroke-dasharray:3 2; stroke-width:2}
+/* how to use it */
+.tips{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:0; padding:0; list-style:none; counter-reset:tip}
+.tips li{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); counter-increment:tip; color:var(--muted); font-size:14.5px; text-wrap:pretty}
+.tips li::before{content:counter(tip); display:grid; place-items:center; width:26px; height:26px; margin-bottom:8px; border-radius:50%; background:var(--accent); color:var(--accent-ink); font:700 13px/1 var(--font-mono)}
+.tips b{display:block; margin-bottom:4px; color:var(--ink); font:700 18px/1.25 var(--font-display)}
+.links{display:flex; flex-wrap:wrap; gap:8px}
+@media (max-width:760px){
+  .cards.boxes{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+@media (max-width:640px){
+  .roots{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .roots .chip small{font-size:10px}
+  .play{width:100%}
+  .play .btn:not(.sq){flex:1 1 auto}
+  #bpm{width:120px}
+}
+</style>
+</head>
+<body>
+
+<main class="sheet">
+  <header class="hero">
+    <p class="eyebrow">Improvising in a key</p>
+    <h1>Pentatonic &amp; Target Notes</h1>
+    <p class="intro">To improvise with other musicians you need one scale and one idea. The scale is the pentatonic: five notes of the key that sound good over its chords. On the guitar it lies in five boxes that link up along the whole neck. The idea is target notes: the notes of the chord that is sounding right now. They light up on the neck. End your phrases on them and your solo follows the chords. Press Play for a backing of the progression and improvise along.</p>
+  </header>
+
+  <div class="panel">
+  <section class="controls" aria-label="Scale settings">
+    <div class="grp wide"><h2 class="lab">Key</h2><div class="roots" id="roots" role="group" aria-label="Key"></div></div>
+    <div class="grp wide"><h2 class="lab">Progression</h2>
+      <div>
+        <div class="seg progs" id="progs" role="group" aria-label="Progression"></div>
+        <label class="own">Or your own, with the numbers 1 to 7: <input id="own" type="text" inputmode="numeric" autocomplete="off" placeholder="1 6 4 5" aria-label="Your own progression, numbers 1 to 7"></label>
+      </div>
+    </div>
+    <div class="grp"><h2 class="lab">Scale</h2><div class="seg" id="scales" role="group" aria-label="Scale"></div></div>
+    <div class="grp"><h2 class="lab">Chord notes</h2><div class="seg" id="targets" role="group" aria-label="Chord notes"></div></div>
+    <div class="grp wide"><h2 class="lab">Box</h2><div class="seg boxes-seg" id="boxes" role="group" aria-label="Box"></div></div>
+    <div class="grp"><h2 class="lab">Labels</h2><div class="seg" id="labels" role="group" aria-label="Dot labels"></div></div>
+    <div class="grp"><h2 class="lab">Piano</h2><div class="seg" data-piano-switch></div></div>
+  </section>
+  </div>
+
+  <section class="stage" aria-label="Fretboard">
+    <div class="stage-head">
+      <div>
+        <h2 id="title"></h2>
+        <p class="now" id="now" aria-live="polite"></p>
+        <ul class="moves" id="moves"></ul>
+      </div>
+      <div class="play">
+        <div class="step" role="group" aria-label="Choose a chord of the progression">
+          <button type="button" class="btn sq" data-act="step" data-v="-1" aria-label="Previous chord">‹</button>
+          <span class="count" id="step-count" aria-live="polite"></span>
+          <button type="button" class="btn sq" data-act="step" data-v="1" aria-label="Next chord">›</button>
+        </div>
+        <button type="button" class="btn main" id="play-all">▶ Play</button>
+        <button type="button" class="btn" id="copy-link">Copy link</button>
+      </div>
+    </div>
+    <div class="transport" role="group" aria-label="Tempo and metronome">
+      <div class="t-grp"><div class="beats" id="beats" aria-hidden="true"></div></div>
+      <div class="t-grp"><label class="lab" for="bpm">Tempo</label><input type="range" id="bpm" step="1"><span id="bpm-val"></span></div>
+      <div class="t-grp"><span class="lab">Beats per chord</span><div class="seg" id="beatsSeg" role="group" aria-label="Beats per chord"></div></div>
+      <div class="t-grp"><span class="lab">Metronome</span><div class="seg" id="clickSeg" role="group" aria-label="Metronome"></div></div>
+    </div>
+    <div class="kchords" id="chords" role="group" aria-label="Chords of the progression"></div>
+    <div class="board" id="boardWrap"></div>
+    <ul class="legend" id="legend"></ul>
+  </section>
+
+  <section class="stage piano-seg" aria-label="Piano keyboard">
+    <div class="stage-head">
+      <div>
+        <h2>On the piano</h2>
+        <p class="now">The same scale on a keyboard, two octaves from the home note, in the same colours as on the guitar. A nice fact: the five black keys on their own are a pentatonic too (G♭ major or E♭ minor).</p>
+      </div>
+      <button type="button" class="btn" data-kb-switch="off">Hide piano</button>
+    </div>
+    <div class="kb-wrap" id="kbWrap"></div>
+  </section>
+
+  <section class="part" aria-labelledby="part-boxes">
+    <div class="part-head">
+      <h2 id="part-boxes"></h2>
+      <p id="boxes-note"></p>
+    </div>
+    <div class="cards boxes" id="cards"></div>
+  </section>
+
+  <section class="part" aria-labelledby="part-tips">
+    <div class="part-head">
+      <h2 id="part-tips">How to use it</h2>
+      <p>The pentatonic scale is the key without the two notes that lie only one fret from a neighbour: the 4 and 7 in major, the 2 and ♭6 in minor. With no half steps left, it is hard to hit a note that sounds wrong over the chords of the key. That is why it is the usual first scale for improvising.</p>
+    </div>
+    <ol class="tips">
+      <li><b>One box first</b>Play box 1 up and down with the metronome until your fingers know it. Any of its notes fits the chords of the key.</li>
+      <li><b>Link the boxes</b>The notes on the right edge of one box are the left edge of the next one. Slide along a string from box to box, and the five boxes become one neck.</li>
+      <li><b>Play over the progression</b>Press Play and improvise inside one box. Short phrases with rests in between sound better than running up and down the scale.</li>
+      <li><b>Land on target notes</b>End a phrase on a lit note of the chord that is sounding. It works best right when the chord changes: land on its 3 (the note that makes it major or minor) or on its root.</li>
+    </ol>
+    <div class="links"><a class="btn" id="to-prog" href="progressions.html">The chord shapes of this progression: Progressions →</a></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+// ---- Settings you can change ------------------------------------------------
+const TUNING = [40, 45, 50, 55, 59, 64];      // open strings as MIDI numbers, low E to high e (standard tuning)
+const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
+const MAX_FRET = 17;                           // highest fret drawn
+const FRET_EVENNESS = 0.5;                     // fret spacing: 0 = like a real guitar (frets get closer towards the high end), 1 = all frets equal
+const START_KEY = 'A';                         // key when the page opens
+const START_SCALE = 'minor';                   // 'minor' = minor pentatonic, 'major' = major pentatonic
+const START_BOX = 1;                           // box shown when the page opens: 1 to 5, or 0 = the whole neck
+const START_TARGETS = 'scale';                 // chord notes: 'off', 'scale' = only those in the pentatonic, 'all' = also the ones outside it
+// The progressions on offer. The numbers are the chords of the key: 1 = the chord on the 1st note, 4 = on the 4th note ...
+// The first one of each list is chosen when the page opens. To add one, add a line. name is optional.
+const PROGRESSIONS = {
+  minor: [
+    { steps: [1, 6, 7] },
+    { steps: [1, 4, 5] },
+    { steps: [1, 7, 6, 7] },
+    { steps: [1, 6, 3, 7] },
+    { steps: [1, 4, 1, 5] },
+    { steps: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], name: 'Minor blues' }
+  ],
+  major: [
+    { steps: [1, 4, 5] },
+    { steps: [1, 5, 6, 4] },
+    { steps: [1, 6, 4, 5] },
+    { steps: [2, 5, 1] },
+    { steps: [6, 4, 1, 5] },
+    { steps: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], name: '12-bar blues' }
+  ]
+};
+const MAX_STEPS = 16;                          // longest progression you can type in
+// Playing
+const START_BPM = 80;                          // tempo when the page opens (beats per minute)
+const BPM_RANGE = [40, 200];                   // slowest and fastest tempo of the slider
+const BEAT_CHOICES = [2, 4];                   // "Beats per chord" buttons
+const START_BEATS = 4;
+const COUNT_IN = true;                         // with the metronome on, one bar of clicks before the first chord
+const STRUM_EVERY_BEAT = false;                // false = the backing chord rings once per bar, true = it is played on every beat
+const BACKING_FROM = 48;                       // the backing chord sounds from this note up (48 = the C below middle C)
+const BACKING_BASS = true;                     // true = the root of the chord also sounds one octave lower, like a bass
+const SCALE_GAP = 0.16;                        // seconds between the notes when a box diagram plays its scale
+// Scales: semis = semitones of the full key above the key note, deg = its steps as numbers,
+// pent = which of those seven notes the pentatonic keeps (0 = the 1st note), roots = how the twelve keys are written.
+const SCALES = {
+  minor: { chip: 'Minor pentatonic', key: 'minor', semis: [0,2,3,5,7,8,10], deg: ['1','2','♭3','4','5','♭6','♭7'], pent: [0, 2, 3, 4, 6],
+           roots: ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'] },
+  major: { chip: 'Major pentatonic', key: 'major', semis: [0,2,4,5,7,9,11], deg: ['1','2','3','4','5','6','7'], pent: [0, 1, 2, 4, 5],
+           roots: ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'] }
+};
+// -----------------------------------------------------------------------------
+
+// Chord types found in these keys. fill = dot colours of root, third, fifth (root red, ♭3 yellow, ♭5 blue, as on the other pages).
+const QUALITIES = {
+  maj: { name: 'Major',      suffix: '',  deg: ['1', '3',  '5'],  fill: ['root', 'tri', 'tri'] },
+  min: { name: 'Minor',      suffix: 'm', deg: ['1', '♭3', '5'],  fill: ['root', 'c3',  'tri'] },
+  dim: { name: 'Diminished', suffix: '°', deg: ['1', '♭3', '♭5'], fill: ['root', 'c3',  'c5'] }
+};
+// a note counted from the root of the chord that is sounding ("In the chord" labels)
+const INTERVALS = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const NAT_PC = [0, 2, 4, 5, 7, 9, 11];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const ROOT_LABELS = ['C', 'C♯|D♭', 'D', 'D♯|E♭', 'E', 'F', 'F♯|G♭', 'G', 'G♯|A♭', 'A', 'A♯|B♭', 'B'];
+const $ = id => document.getElementById(id);
+const mod = (n, m) => ((n % m) + m) % m;
+const pretty = n => n[0] + n.slice(1).replace(/#/g, '♯').replace(/b/g, '♭');
+
+function nameToPc(n) {
+  const acc = n.slice(1);
+  return (NAT_PC[LETTERS.indexOf(n[0])] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12) % 12;
+}
+
+// The key: its seven notes (each on its own letter), the triad built on every one of them, and the five notes of the pentatonic.
+function keyInfo() {
+  const sc = SCALES[state.scale], keyName = sc.roots[state.root], rootPc = nameToPc(keyName), rl = LETTERS.indexOf(keyName[0]);
+  const notes = sc.semis.map((semi, i) => {
+    const li = (rl + i) % 7, pc = (rootPc + semi) % 12, d = mod(pc - NAT_PC[li] + 6, 12) - 6;
+    return { pc, name: LETTERS[li] + (d > 0 ? '#'.repeat(d) : 'b'.repeat(-d)), deg: sc.deg[i] };
+  });
+  const chords = notes.map((n, d) => {
+    const steps = [d, (d + 2) % 7, (d + 4) % 7];                       // which scale notes: every other one
+    const third = mod(notes[steps[1]].pc - n.pc, 12), fifth = mod(notes[steps[2]].pc - n.pc, 12);
+    const qKey = fifth === 6 ? 'dim' : third === 3 ? 'min' : 'maj', q = QUALITIES[qKey];
+    const numeral = (sc.deg[d].startsWith('♭') ? '♭' : '') + (qKey === 'maj' ? ROMAN[d] : ROMAN[d].toLowerCase()) + (qKey === 'dim' ? '°' : '');
+    return { d, steps, pcs: steps.map(i => notes[i].pc), qKey, q, numeral, short: pretty(n.name) + q.suffix, full: `${pretty(n.name)} ${T(q.name).toLowerCase()}` };
+  });
+  const pent = sc.pent.map(i => notes[i]);
+  // the pentatonic with the same five notes: C major pentatonic = A minor pentatonic
+  const rel = state.scale === 'minor' ? { note: notes[2], scale: 'major' } : { note: notes[5], scale: 'minor' };
+  return { sc, keyName, notes, chords, pent, pentPcs: pent.map(n => n.pc), home: notes[0], rel };
+}
+const scaleTitle = (note, scale) => T('{root} ' + SCALES[scale].chip.toLowerCase(), { root: pretty(note.name) });
+
+// The five boxes. Box k starts on the k-th note of the pentatonic on the low E string (box 1 on the home note)
+// and takes two notes on every string, walking up the scale. The same box comes again 12 frets higher;
+// every copy that fits on the drawn neck is kept. Each copy: lo and hi = its lowest and highest fret,
+// places = its twelve notes [{ s: string (0 = low E), f: fret, midi }].
+function boxesOf(key) {
+  const pcs = key.pentPcs;
+  return [0, 1, 2, 3, 4].map(k => {
+    const copies = [];
+    for (let f0 = mod(pcs[k] - TUNING[0], 12); f0 <= MAX_FRET; f0 += 12) {
+      const places = [];
+      let midi = TUNING[0] + f0, idx = k;
+      for (let s = 0; s < 6; s++) for (let j = 0; j < 2; j++) {
+        if (s || j) { idx = (idx + 1) % 5; midi += mod(pcs[idx] - midi, 12); }  // the next note of the scale above
+        places.push({ s, f: midi - TUNING[s], midi });
+      }
+      if (places.every(p => p.f >= 0 && p.f <= MAX_FRET)) {
+        const frets = places.map(p => p.f);
+        copies.push({ lo: Math.min(...frets), hi: Math.max(...frets), places });
+      }
+    }
+    return { n: k + 1, copies, frets: copies.map(c => c.lo + '–' + c.hi).join(', ') };
+  });
+}
+
+// ---- State and link ---------------------------------------------------------
+// prog = the progression as chord numbers, step = which chord is shown, box = 1 to 5 (0 = the whole neck),
+// targets = which chord notes light up ('off', 'scale', 'all'), labels = the text in the dots
+const state = { root: nameToPc(START_KEY), scale: START_SCALE, prog: PROGRESSIONS[START_SCALE][0].steps.slice(), step: 0,
+  box: START_BOX, targets: START_TARGETS, labels: 'notes', bpm: START_BPM, beats: START_BEATS, click: 1 };
+const LINK_ROOTS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const LABEL_MODES = ['notes', 'key', 'chord'], TARGET_MODES = ['off', 'scale', 'all'];
+// "1 6 4 5", "1-6-4-5" or "1645" gives [1, 6, 4, 5]; anything else gives null
+function parseProg(text) {
+  const digits = String(text || '').replace(/[\s,.\-–]/g, '');
+  if (!/^[1-7]+$/.test(digits) || digits.length < 2 || digits.length > MAX_STEPS) return null;
+  return digits.split('').map(Number);
+}
+// Link with settings: the choices are written into the address (for example ?key=A&scale=minor&prog=1-6-7&box=2),
+// so a bookmarked or shared link opens the page exactly as it was. Link.get and Link.set are in site.js.
+function loadLink() {
+  const get = window.Link ? window.Link.get : () => null;
+  const key = get('key'), scale = get('scale'), labels = get('labels'), targets = get('targets'), box = get('box'), prog = parseProg(get('prog'));
+  const num = k => { const v = get(k); return v !== null && /^\d+$/.test(v) ? +v : null; };
+  if (key && /^[A-G](#|b)?$/.test(key)) state.root = nameToPc(key);
+  if (scale && Object.prototype.hasOwnProperty.call(SCALES, scale)) { state.scale = scale; state.prog = PROGRESSIONS[scale][0].steps.slice(); }
+  if (prog) state.prog = prog;
+  if (box === 'all') state.box = 0;
+  else if (/^[1-5]$/.test(box || '')) state.box = +box;
+  const step = num('step'), bpm = num('bpm'), beats = num('beats'), click = num('click');
+  if (step !== null && step >= 1 && step <= state.prog.length) state.step = step - 1;
+  if (bpm !== null) state.bpm = Math.min(BPM_RANGE[1], Math.max(BPM_RANGE[0], bpm));
+  if (BEAT_CHOICES.includes(beats)) state.beats = beats;
+  if (click !== null) state.click = click ? 1 : 0;
+  if (LABEL_MODES.includes(labels)) state.labels = labels;
+  if (TARGET_MODES.includes(targets)) state.targets = targets;
+}
+function saveLink() {
+  if (!window.Link) return;
+  window.Link.set({ key: LINK_ROOTS[state.root], scale: state.scale, prog: state.prog.join('-'), box: state.box || 'all',
+    targets: state.targets, step: state.step + 1, bpm: state.bpm, beats: state.beats, click: state.click, labels: state.labels });
+}
+loadLink();
+
+// ---- Which dot, in which colour -----------------------------------------------
+// One note (pc = 0 for C, 1 for C♯ ... 11 for B) at one place, with ch = the chord that is sounding.
+// inBox = the place is one of the notes of the chosen box (always true for the whole neck),
+// inBand = the place lies within the frets of the chosen box.
+// Gives null (no dot) or { fill: colour class, ring: red ring of the home note, out: chord note outside the pentatonic, txt }.
+//   pentatonic note in the box:   a chord note in its chord colour, the others turquoise (the home note red when chord notes are off)
+//   pentatonic note outside it:   the usual grey
+//   chord note not in the pentatonic: only with Chord notes = All three, inside the box, with a dashed edge
+function dotFor(key, ch, pc, inBox, inBand) {
+  const n = key.notes.find(k => k.pc === pc);
+  if (!n) return null;
+  const pent = key.pentPcs.includes(pc), home = pc === key.home.pc;
+  const t = ch && state.targets !== 'off' ? ch.pcs.indexOf(pc) : -1;
+  let fill, out = false;
+  if (pent) fill = !inBox ? 'scl' : t >= 0 ? ch.q.fill[t] : home && state.targets === 'off' ? 'root' : 'pos';
+  else if (t >= 0 && state.targets === 'all' && inBand) { fill = ch.q.fill[t]; out = true; }
+  else return null;
+  const txt = state.labels === 'notes' ? pretty(n.name) : state.labels === 'key' ? n.deg
+    : t >= 0 ? ch.q.deg[t] : ch ? INTERVALS[mod(pc - ch.pcs[0], 12)] : n.deg;
+  return { fill, out, ring: home && inBox && fill !== 'root' && fill !== 'scl', txt };
+}
+
+// ---- Drawing the neck ----------------------------------------------------------
+const NUT_X = 64, OPEN_X = 38, GAP = 34, R = 13, TAG_H = 19, TAG_ROW = 23, TAG_TOP = 8;
+const K_FRET = 1 - Math.pow(2, -1 / 12), K_NECK = 1 - Math.pow(2, -MAX_FRET / 12);
+const NECK_W = 66 / K_FRET * K_NECK;           // 66 = width of the first fret
+const VB_W = Math.ceil(NUT_X + NECK_W) + 22;
+// x position of fret n: a blend of real guitar spacing and equal spacing
+const fx = n => NUT_X + NECK_W * ((1 - FRET_EVENNESS) * (1 - Math.pow(2, -n / 12)) / K_NECK + FRET_EVENNESS * n / MAX_FRET);
+const cx = n => n === 0 ? OPEN_X : (fx(n - 1) + fx(n)) / 2;
+const STRING_W = [3.4, 2.8, 2.2, 1.7, 1.3, 1.0];
+// the left and right edge of a box on the neck
+const bandX = c => [c.lo === 0 ? OPEN_X - R - 5 : fx(c.lo - 1) + 3, fx(c.hi) - 3];
+
+function boardSVG(key, boxes, ch) {
+  // the box numbers above the neck, in rows, so that boxes next to each other do not cover one another
+  const tags = boxes.flatMap(b => b.copies.map(c => ({ n: b.n, c, x: bandX(c) }))).sort((a, b) => a.x[0] - b.x[0]);
+  const rowEnd = [];
+  tags.forEach(tg => {
+    let r = rowEnd.findIndex(end => end < tg.x[0] - 2);
+    if (r < 0) { r = rowEnd.length; rowEnd.push(0); }
+    rowEnd[r] = tg.x[1];
+    tg.row = r;
+  });
+  const TOP = TAG_TOP + rowEnd.length * TAG_ROW + 26, VB_H = TOP + 5 * GAP + 46, bottom = TOP + 5 * GAP;
+  const sy = s => TOP + (5 - s) * GAP;
+  let s = `<svg class="fb" viewBox="0 0 ${VB_W} ${VB_H}" role="img">`;
+  tags.forEach(tg => {
+    const y = TAG_TOP + tg.row * TAG_ROW;
+    s += `<g class="pt-tagg${tg.n === state.box ? ' on' : ''}" data-act="box" data-v="${tg.n}">`
+      + `<rect class="pt-tag" x="${tg.x[0].toFixed(1)}" y="${y}" width="${(tg.x[1] - tg.x[0]).toFixed(1)}" height="${TAG_H}" rx="6"/>`
+      + `<text class="pt-tag-txt" x="${((tg.x[0] + tg.x[1]) / 2).toFixed(1)}" y="${y + TAG_H / 2}" dy=".35em">${T('Box {n}', { n: tg.n })}</text></g>`;
+  });
+  s += `<rect class="fb-wood" x="${NUT_X}" y="${TOP - 17}" width="${VB_W - NUT_X - 6}" height="${5 * GAP + 34}" rx="3"/>`;
+  const sel = state.box ? boxes[state.box - 1] : null;
+  if (sel) sel.copies.forEach(c => {
+    const [x0, x1] = bandX(c);
+    s += `<rect class="pt-band" x="${x0.toFixed(1)}" y="${TOP - 15}" width="${(x1 - x0).toFixed(1)}" height="${5 * GAP + 30}" rx="4"/>`;
+  });
+  [3, 5, 7, 9, 15, 17].filter(n => n <= MAX_FRET).forEach(n => { s += `<circle class="fb-inlay" cx="${cx(n)}" cy="${TOP + 2.5 * GAP}" r="6.5"/>`; });
+  if (MAX_FRET >= 12) [1.5, 3.5].forEach(k => { s += `<circle class="fb-inlay" cx="${cx(12)}" cy="${TOP + k * GAP}" r="6.5"/>`; });
+  for (let n = 1; n <= MAX_FRET; n++) s += `<line class="fb-wire" x1="${fx(n)}" x2="${fx(n)}" y1="${TOP - 17}" y2="${bottom + 17}"/>`;
+  s += `<line class="fb-nut" x1="${NUT_X}" x2="${NUT_X}" y1="${TOP - 17}" y2="${bottom + 17}"/>`;
+  for (let k = 0; k < 6; k++) {
+    s += `<line class="fb-string" x1="${NUT_X}" x2="${VB_W - 6}" y1="${sy(k)}" y2="${sy(k)}" style="stroke-width:${STRING_W[k]}"/>`;
+    s += `<text class="fb-name" x="14" y="${sy(k)}" dy=".35em">${STRING_NAMES[k]}</text>`;
+  }
+  const marks = [3, 5, 7, 9, 12, 15, 17];
+  for (let n = 1; n <= MAX_FRET; n++) s += `<text class="fb-num${marks.includes(n) ? ' mark' : ''}" x="${cx(n)}" y="${VB_H - 10}">${n}</text>`;
+  // the dots
+  const inSel = new Set(sel ? sel.copies.flatMap(c => c.places.map(p => p.s + ':' + p.f)) : []);
+  for (let k = 0; k < 6; k++) for (let f = 0; f <= MAX_FRET; f++) {
+    const midi = TUNING[k] + f, inBox = !sel || inSel.has(k + ':' + f), inBand = !sel || sel.copies.some(c => f >= c.lo && f <= c.hi);
+    const d = dotFor(key, ch, midi % 12, inBox, inBand);
+    if (!d) continue;
+    const x = cx(f).toFixed(1), y = sy(k), r = f === 0 ? R - 1.5 : R;
+    s += `<g class="pt-m" data-midi="${midi}">`;
+    if (d.out) s += `<circle class="pt-out" cx="${x}" cy="${y}" r="${r + 3.5}"/>`;
+    s += `<circle class="pt-dot f-${d.fill}" cx="${x}" cy="${y}" r="${r}"/>`;
+    if (d.ring) s += `<circle class="pt-ring" cx="${x}" cy="${y}" r="${r - 1.5}"/>`;
+    s += `<text class="pt-txt${d.fill === 'root' ? ' root' : d.fill === 'scl' ? ' s' : ''}" x="${x}" y="${y}" dy=".35em">${d.txt}</text></g>`;
+  }
+  return s + '</svg>';
+}
+
+// ---- A box as a small diagram (the same look as the chord boxes on the other pages) -----------
+// The number on the left is the fret of the first row. An open string sits above the box.
+const SG = 22, FH = 30, LEFT = 26, TOPY = 26, BR = 9.5, BOX_ROWS = 4;
+const BOX_W = LEFT + 5 * SG + 16;
+const xs = s => LEFT + s * SG;
+function boxSVG(key, ch, c) {
+  const lo = Math.max(1, c.lo), hi = Math.max(lo + BOX_ROWS - 1, c.hi), rows = hi - lo + 1, H = TOPY + rows * FH + 8;
+  const fy = f => f === 0 ? TOPY - 11 : TOPY + (f - lo + 0.5) * FH;
+  let s = `<svg class="cb" viewBox="0 0 ${BOX_W} ${H}" aria-hidden="true">`;
+  s += `<rect class="cb-wood" x="${LEFT - 8}" y="${TOPY}" width="${5 * SG + 16}" height="${rows * FH}" rx="2"/>`;
+  for (let r = 0; r <= rows; r++) s += `<line class="cb-wire" x1="${LEFT}" x2="${xs(5)}" y1="${TOPY + r * FH}" y2="${TOPY + r * FH}"/>`;
+  for (let k = 0; k < 6; k++) s += `<line class="cb-string" x1="${xs(k)}" x2="${xs(k)}" y1="${TOPY}" y2="${TOPY + rows * FH}" style="stroke-width:${(2.2 - k * 0.25).toFixed(2)}"/>`;
+  s += `<text class="cb-fret" x="${LEFT - 11}" y="${fy(lo)}" dy=".35em">${lo}</text>`;
+  // the notes of the box, and the chord notes outside the pentatonic within its frets
+  const spots = c.places.map(p => ({ s: p.s, f: p.f, inBox: true }));
+  for (let k = 0; k < 6; k++) for (let f = c.lo; f <= c.hi; f++) {
+    if (!c.places.some(p => p.s === k && p.f === f)) spots.push({ s: k, f, inBox: false });
+  }
+  spots.forEach(p => {
+    const d = dotFor(key, ch, (TUNING[p.s] + p.f) % 12, p.inBox, true);
+    if (!d) return;
+    const x = xs(p.s), y = fy(p.f), r = p.f === 0 ? BR - 2 : BR;
+    if (d.out) s += `<circle class="cb-out" cx="${x}" cy="${y}" r="${r + 2.5}"/>`;
+    s += `<circle class="cb-dot f-${d.fill}" cx="${x}" cy="${y}" r="${r}"/>`;
+    if (d.ring) s += `<circle class="cb-ring" cx="${x}" cy="${y}" r="${r - 1.3}"/>`;
+    s += `<text class="cb-txt${d.fill === 'root' ? ' root' : ''}" x="${x}" y="${y}" dy=".35em"${p.f === 0 ? ' style="font-size:8.5px"' : ''}>${d.txt}</text>`;
+  });
+  return s + '</svg>';
+}
+
+// ---- Piano (piano.js) -------------------------------------------------------
+// The scale on a keyboard, two octaves from the home note, with the chord notes in their colours.
+function pianoSVG(key, ch) {
+  if (!window.Piano) return '';
+  const from = 48 + key.home.pc, to = from + 24, notes = [];
+  for (let m = from; m <= to; m++) {
+    const d = dotFor(key, ch, m % 12, true, true);
+    if (d) notes.push({ m, fill: d.fill, cls: `f-${d.fill}${d.out ? ' kb-out' : ''}`, ring: d.ring, txt: d.txt });
+  }
+  return window.Piano.svg(notes, { from, to, label: T('The {scale} on the piano', { scale: scaleTitle(key.home, state.scale) }) });
+}
+
+// label and sub are translated by T() when lang-sk.js knows them
+const chip = (act, v, label, sub) =>
+  `<button type="button" class="chip" data-act="${act}" data-v="${v}" aria-pressed="false">${T(label)}${sub ? `<small>${T(sub)}</small>` : ''}</button>`;
+const numerals = (key, steps) => steps.map(n => key.chords[n - 1].numeral).join(' – ');
+const noteList = (key, pcs) => pcs.map(pc => pretty(key.notes.find(n => n.pc === pc).name)).join(' · ');
+
+function render() {
+  const key = keyInfo(), boxes = boxesOf(key), n = state.prog.length;
+  if (state.step >= n) state.step = 0;
+  const ch = key.chords[state.prog[state.step] - 1], next = key.chords[state.prog[(state.step + 1) % n] - 1];
+  const scaleName = scaleTitle(key.home, state.scale), on = state.targets !== 'off';
+
+  // settings
+  $('progs').innerHTML = PROGRESSIONS[state.scale].map(pr => {
+    const names = [...new Set(pr.steps)].map(d => key.chords[d - 1].short).join(' · ');
+    return chip('prog', pr.steps.join('-'), pr.name || numerals(key, pr.steps), pr.name ? numerals(key, [...new Set(pr.steps)]) : names);
+  }).join('');
+  $('boxes').innerHTML = chip('box', 0, 'Whole neck', 'every box')
+    + boxes.map(b => chip('box', b.n, T('Box {n}', { n: b.n }), T('frets {list}', { list: b.copies[0].lo + '–' + b.copies[0].hi }))).join('');
+  const cur = { root: state.root, scale: state.scale, labels: state.labels, targets: state.targets, box: state.box, prog: state.prog.join('-'), beats: state.beats, click: state.click };
+  document.querySelectorAll('.chip[data-act]').forEach(b => {
+    b.setAttribute('aria-pressed', String(String(cur[b.dataset.act]) === b.dataset.v));
+  });
+  if (document.activeElement !== $('own')) $('own').value = state.prog.join(' ');
+  $('bpm').value = state.bpm;
+  $('bpm-val').textContent = T('{n} BPM', { n: state.bpm });
+  if ($('beats').children.length !== state.beats) $('beats').innerHTML = '<i></i>'.repeat(state.beats);
+
+  // the chord now: its target notes, and the next chord
+  $('title').textContent = `${ch.numeral} · ${ch.full}`;
+  const missing = ch.pcs.filter(pc => !key.pentPcs.includes(pc));
+  $('now').textContent = !on ? T('{chord}: {notes}. Chord notes are off, so only the {scale} is shown.', { chord: ch.full, notes: noteList(key, ch.pcs), scale: scaleName })
+    : T('Target notes over {chord}: {notes}.', { chord: ch.full, notes: noteList(key, ch.pcs) })
+      + (!missing.length ? ' ' + T('All three are in the {scale}.', { scale: scaleName })
+        : ' ' + T(missing.length === 1 ? '{notes} is not in the {scale}, but it is in the key: {when}.' : '{notes} are not in the {scale}, but they are in the key: {when}.',
+          { notes: noteList(key, missing), scale: scaleName, when: T(state.targets === 'all' ? 'shown with a dashed edge' : 'to see such notes, set Chord notes to All three') }));
+  const common = next !== ch ? ch.pcs.filter(pc => next.pcs.includes(pc)) : [];
+  $('moves').innerHTML = ch.pcs.map((pc, t) => {
+    const out = !key.pentPcs.includes(pc);
+    return `<li><span class="sw ${ch.q.fill[t]}${out ? ' out' : ''}"></span><b>${noteList(key, [pc])}</b> ${ch.q.deg[t]}</li>`;
+  }).join('')
+    + (n > 1 && next !== ch ? `<li class="lead next">${T('Next: {chord}', { chord: next.short })}</li>`
+      + common.map(pc => `<li class="stay"><b>${noteList(key, [pc])}</b> <span>${T('stays')}</span></li>`).join('') : '');
+  $('step-count').textContent = T('Chord {i} of {n}', { i: state.step + 1, n });
+  $('chords').style.setProperty('--n', Math.min(n, 12));      // the look of these buttons is in site.css (.kchords)
+  $('chords').innerHTML = state.prog.map((d, i) => {
+    const k = key.chords[d - 1];
+    return `<button type="button" class="kc" data-act="goto" data-v="${i}" aria-pressed="${i === state.step}" aria-label="${T('Show and play {numeral}, {chord}: {notes}', { numeral: k.numeral, chord: k.full, notes: noteList(key, k.pcs) })}">`
+      + `<span class="roman">${k.numeral}</span><span class="cname">${k.short}</span><small>${noteList(key, k.pcs)}</small></button>`;
+  }).join('');
+
+  // the neck
+  $('boardWrap').innerHTML = boardSVG(key, boxes, ch);
+  $('boardWrap').querySelector('svg').setAttribute('aria-label',
+    T('The {scale} on the neck, {where}, with the notes of {chord}', { scale: scaleName, chord: ch.full,
+      where: state.box ? T('box {n} at frets {list}', { n: state.box, list: boxes[state.box - 1].frets }) : T('every box') }));
+  const li = (cls, text, vars) => `<li><span class="sw ${cls}"></span>${T(text, vars)}</li>`;
+  const hasDim = state.prog.some(d => key.chords[d - 1].qKey === 'dim');
+  const sel = state.box ? boxes[state.box - 1] : null;
+  $('legend').innerHTML = (on
+    ? li('root', '1: root of the chord') + li('tri', '3 and 5 of a major chord') + li('c3', '♭3: minor third') + (hasDim ? li('c5', '♭5: diminished fifth') : '')
+      + li('pos', sel ? 'The other notes of the pentatonic in the box' : 'The other notes of the pentatonic')
+      + (ch.pcs[0] !== key.home.pc ? li('home', 'Red ring: the home note of the key ({note})', { note: pretty(key.home.name) }) : '')
+      + (state.targets === 'all' ? li('tri out', 'Dashed edge: a chord note that is not in the pentatonic') : '')
+    : li('root', 'The home note ({note})', { note: pretty(key.home.name) }) + li('pos', sel ? 'The pentatonic in the box' : 'The pentatonic'))
+    + (sel ? li('scl', 'The pentatonic outside the box') + li('band', 'Box {n}: frets {list}', { n: sel.n, list: sel.frets }) : '');
+
+  // the piano
+  $('kbWrap').innerHTML = pianoSVG(key, ch);
+  if (window.Piano) window.Piano.reveal($('kbWrap'));
+
+  // the five boxes
+  $('part-boxes').textContent = T('The five boxes of the {scale}', { scale: scaleName });
+  $('boxes-note').textContent = T('{scale}: {notes}. The same five notes as the {rel}, so its boxes are the same too: only the home note and the numbers differ.',
+    { scale: scaleName, notes: noteList(key, key.pentPcs), rel: scaleTitle(key.rel.note, key.rel.scale) })
+    + ' ' + T('Click a box to choose it and hear it up and down.');
+  $('cards').innerHTML = boxes.map(b => `<button type="button" class="card" data-act="card" data-v="${b.n}" aria-pressed="${b.n === state.box}" aria-label="${T('Box {n}, frets {list}: choose it and play it', { n: b.n, list: b.frets })}">`
+    + `<span class="cname">${T('Box {n}', { n: b.n })}</span>${boxSVG(key, ch, b.copies[0])}<span class="how">${T('frets {list}', { list: b.frets })}</span></button>`).join('');
+
+  $('to-prog').href = `progressions.html?key=${LINK_ROOTS[state.root]}&scale=${state.scale}&prog=${state.prog.join('-')}`;
+  $('foot').textContent = T('Standard tuning (E A D G B e). The boxes are counted from the home note: box 1 starts on it on the low E string, and every box takes two notes on each string. After box 5 comes box 1 again, twelve frets higher. Capital numerals (I, IV, V) are major chords, small ones (ii, iii, vi) are minor and ° means diminished.')
+    + (state.scale === 'minor' ? ' ' + T('In a minor key the 3rd, 6th and 7th notes are one fret lower than in the major key, so their numerals carry a ♭.') : '');
+  return { key, boxes };
+}
+
+// brings the chosen box into view (on a narrow screen the neck scrolls sideways)
+function reveal(boxes) {
+  const wrap = $('boardWrap'), svg = wrap.querySelector('svg');
+  if (!svg || !state.box) return;
+  const c = boxes[state.box - 1].copies[0], scale = svg.getBoundingClientRect().width / VB_W;
+  const mid = (cx(c.lo) + cx(c.hi)) / 2 * scale;
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  wrap.scrollTo({ left: Math.max(0, mid - wrap.clientWidth / 2), behavior: calm ? 'auto' : 'smooth' });
+}
+
+// ---- Sound ---------------------------------------------------------------
+// The tone itself (Sound.notes, Sound.tick) is in site.js, shared by every page.
+// The backing chord: the triad from BACKING_FROM up, and its root an octave lower as a bass. wait = seconds from now.
+function backing(ch) {
+  const root = BACKING_FROM + mod(ch.pcs[0] - BACKING_FROM, 12);
+  const notes = ch.pcs.map(pc => root + mod(pc - ch.pcs[0], 12));
+  return BACKING_BASS ? [root - 12].concat(notes) : notes;
+}
+function playChord(ch, dur, wait) { window.Sound.notes(backing(ch), { gap: 0.03, dur, wait }); }
+const chordAt = step => { const key = keyInfo(); return key.chords[state.prog[step] - 1]; };
+
+// ---- Playing in tempo -------------------------------------------------------
+// A small clock looks a little ahead every 25 ms and orders the clicks and chords for their exact time,
+// so the beat stays steady. The tempo, the box and the chord notes can be changed while it plays.
+let run = null;
+const clock = () => performance.now() / 1000;
+function show(step, sound) {
+  state.step = step;
+  const p = render();
+  if (sound) playChord(chordAt(step), 2.2);
+  return p;
+}
+function lightBeat(i) {
+  [...$('beats').children].forEach((el, k) => el.classList.toggle('on', k === i));
+}
+function schedule(beat, t) {
+  const wait = Math.max(0, t - clock()), inBar = mod(beat, state.beats), n = state.prog.length;
+  const beatLen = 60 / state.bpm;
+  if (state.click) window.Sound.tick(inBar === 0, wait);
+  const step = beat >= 0 ? Math.floor(beat / state.beats) % n : 0;
+  if (beat >= 0 && (inBar === 0 || STRUM_EVERY_BEAT)) playChord(chordAt(step), Math.min(2.8, Math.max(0.7, (STRUM_EVERY_BEAT ? 1 : state.beats) * beatLen * 1.15)), wait);
+  run.waits.push(setTimeout(() => {
+    lightBeat(inBar);
+    if (beat >= 0 && inBar === 0 && (step !== state.step || beat === 0)) show(step, false);
+  }, wait * 1000));
+}
+function pump() {
+  while (run && run.next < clock() + 0.12) {
+    schedule(run.beat, run.next);
+    run.next += 60 / state.bpm;
+    run.beat++;
+  }
+}
+function startRun() {
+  window.Sound.ready();
+  if (state.step !== 0) show(0, false);
+  run = { next: clock() + 0.08, beat: state.click && COUNT_IN ? -state.beats : 0, waits: [] };
+  run.timer = setInterval(pump, 25);
+  $('play-all').textContent = '■ ' + T('Stop');
+  pump();
+}
+function stopRun() {
+  if (!run) return;
+  clearInterval(run.timer);
+  run.waits.forEach(clearTimeout);
+  run = null;
+  lightBeat(-1);
+  $('play-all').textContent = '▶ ' + T('Play');
+  saveLink();
+}
+
+// ---- Controls --------------------------------------------------------------
+$('roots').innerHTML = ROOT_LABELS.map((l, i) => chip('root', i, l.replace('|', '<small>') + (l.includes('|') ? '</small>' : ''), '')).join('');
+$('scales').innerHTML = ['minor', 'major'].map(k => chip('scale', k, SCALES[k].chip, SCALES[k].pent.map(i => SCALES[k].deg[i]).join(' '))).join('');
+$('targets').innerHTML = chip('targets', 'off', 'Off', 'scale only') + chip('targets', 'scale', 'In the scale', 'pentatonic notes')
+  + chip('targets', 'all', 'All three', 'also outside it');
+$('labels').innerHTML = chip('labels', 'notes', 'Notes', 'C · E · G')
+  + chip('labels', 'key', 'In the key', '1 to 7')
+  + chip('labels', 'chord', 'In the chord', '1 · 3 · 5');
+$('beatsSeg').innerHTML = BEAT_CHOICES.map(b => chip('beats', b, String(b), '')).join('');
+$('clickSeg').innerHTML = chip('click', 1, 'On', '') + chip('click', 0, 'Off', '');
+$('bpm').min = BPM_RANGE[0]; $('bpm').max = BPM_RANGE[1];
+$('play-all').textContent = '▶ ' + T('Play');
+
+document.addEventListener('click', e => {
+  // a dot on the neck: hear that note
+  const dot = e.target.closest('[data-midi]');
+  if (dot) { window.Sound.notes([+dot.dataset.midi], { dur: 1.4 }); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  // these can be changed while it plays, so you can move to another box in the middle of a solo
+  if (a === 'click' || a === 'box' || a === 'card' || a === 'targets' || a === 'labels' || a === 'beats') {
+    if (a === 'click') state.click = +v;
+    else if (a === 'box' || a === 'card') state.box = +v;
+    else if (a === 'targets') state.targets = v;
+    else if (a === 'labels') state.labels = v;
+    else if (a === 'beats') { stopRun(); state.beats = +v; }
+    const p = render();
+    saveLink();
+    if (a === 'box' || a === 'card') reveal(p.boxes);
+    // a box diagram plays its scale up and down (not while the backing plays)
+    if (a === 'card' && !run) {
+      const up = p.boxes[+v - 1].copies[0].places.map(pl => pl.midi);
+      window.Sound.notes(up.concat(up.slice(0, -1).reverse()), { gap: SCALE_GAP, dur: 0.9 });
+    }
+    return;
+  }
+  stopRun();
+  if (a === 'step' || a === 'goto') {
+    const n = state.prog.length;
+    show(a === 'step' ? mod(state.step + (+v), n) : +v, true);
+    saveLink();
+    return;
+  }
+  if (a === 'root') { state.root = +v; state.step = 0; }
+  else if (a === 'scale') {
+    // keep the progression if the new scale offers it too, otherwise take its first one
+    const listed = sc => PROGRESSIONS[sc].some(pr => pr.steps.join('-') === state.prog.join('-'));
+    if (state.scale !== v && listed(state.scale) && !listed(v)) state.prog = PROGRESSIONS[v][0].steps.slice();
+    state.scale = v; state.step = 0;
+  }
+  else if (a === 'prog') { state.prog = v.split('-').map(Number); state.step = 0; }
+  const p = render();
+  saveLink();
+  if (a === 'root' || a === 'scale') reveal(p.boxes);
+});
+// your own progression: typed as numbers, used when you press Enter or leave the field
+function useOwn() {
+  const prog = parseProg($('own').value);
+  if (!prog) { $('own').value = state.prog.join(' '); return; }
+  if (prog.join('-') === state.prog.join('-')) return;
+  stopRun();
+  state.prog = prog; state.step = 0;
+  render();
+  saveLink();
+}
+$('own').addEventListener('change', useOwn);
+$('own').addEventListener('keydown', e => { if (e.key === 'Enter') { useOwn(); $('own').blur(); } });
+$('bpm').addEventListener('input', () => { state.bpm = +$('bpm').value; $('bpm-val').textContent = T('{n} BPM', { n: state.bpm }); });
+$('bpm').addEventListener('change', saveLink);
+$('play-all').addEventListener('click', () => { if (run) stopRun(); else startRun(); });
+$('copy-link').addEventListener('click', () => { saveLink(); window.Link.copy($('copy-link')); });
+
+const first = render();
+reveal(first.boxes);
+</script>
+
+</body></html>

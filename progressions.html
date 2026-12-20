@@ -33,6 +33,7 @@
 .btn.sq{min-width:42px; padding:8px 0; font-size:20px; line-height:1}
 .btn.main{background:var(--accent); color:var(--accent-ink); min-width:150px}
 .btn.main:hover{filter:brightness(1.1)}
+a.btn{display:inline-flex; align-items:center; text-decoration:none}
 /* which note moves and which stays */
 .moves{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 0; padding:0; list-style:none; font:500 13px/1.3 var(--font-mono); color:var(--muted)}
 .moves li{border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:4px 11px}
@@ -146,6 +147,7 @@
         </div>
         <button type="button" class="btn main" id="play-all">▶ Play</button>
         <button type="button" class="btn" id="copy-link">Copy link</button>
+        <a class="btn" id="to-pent" href="pentatonic.html">Improvise over it →</a>
       </div>
     </div>
     <div class="transport" role="group" aria-label="Tempo and metronome">
@@ -520,6 +522,9 @@ function render(slideFrom) {
   $('boardWrap').querySelector('svg').setAttribute('aria-label',
     T('The progression {prog} in {key} on strings {set}, selected: {chord}', { prog: numerals(key, state.prog), key: keyTitle, set: setLabel(state.set), chord: ch.full })
     + T(', frets {frets}', { frets: sel.frets.join(', ') }));
+
+  // the same key and progression on the Pentatonic page, to improvise over it
+  $('to-pent').href = `pentatonic.html?key=${LINK_ROOTS[state.root]}&scale=${state.scale}&prog=${state.prog.join('-')}`;
 
   $('kbWrap').innerHTML = pianoSVG(key, sel, slideFrom || null);
   if (window.Piano) window.Piano.reveal($('kbWrap'));

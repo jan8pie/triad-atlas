@@ -16,7 +16,8 @@
     ] },
     { label: 'Keys', pages: [
       { href: 'harmonized-scale.html', label: 'Chords of a key', note: 'The seven chords of every key' },
-      { href: 'progressions.html',     label: 'Progressions',    note: 'I–IV–V and more, with a metronome' }
+      { href: 'progressions.html',     label: 'Progressions',    note: 'I–IV–V and more, with a metronome' },
+      { href: 'pentatonic.html',       label: 'Pentatonic & target notes', note: 'Improvise over a progression, land on the chord notes' }
     ] },
     { label: 'Sheet music', pages: [
       { href: 'key-signatures.html',   label: 'Key signatures',  note: 'The sharps or flats tell you the key' },

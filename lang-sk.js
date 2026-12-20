@@ -34,6 +34,8 @@ window.TRIAD_SK = {
   'The seven chords of every key': 'Sedem akordov každej tóniny',
   'Progressions': 'Postupy',
   'I–IV–V and more, with a metronome': 'I–IV–V a ďalšie, s metronómom',
+  'Pentatonic & target notes': 'Pentatonika a cieľové tóny',
+  'Improvise over a progression, land on the chord notes': 'Improvizuj nad postupom, pristávaj na tónoch akordu',
   'Key signatures': 'Predznamenanie',
   'The sharps or flats tell you the key': 'Krížiky alebo béčka prezradia tóninu',
   'From melody to chords': 'Od melódie k akordom',
@@ -421,6 +423,80 @@ window.TRIAD_SK = {
     'Klikni na akord, zobrazí sa a zaznie. Bodky v každom diagrame sa prikĺžu z akordu pred ním.',
   'Standard tuning (E A D G B e). The first chord sets the place on the neck. Every next chord takes the shape that needs the least finger movement, which is why the chords come in different inversions. ↑2 means the note moves two frets higher (towards the body of the guitar), ↓1 one fret lower. Capital numerals (I, IV, V) are major chords, small ones (ii, iii, vi) are minor and ° means diminished.':
     'Štandardné ladenie (E A D G B e). Prvý akord určuje miesto na hmatníku. Každý ďalší akord berie tvar, pri ktorom sa prsty hýbu najmenej, preto sú akordy v rôznych obratoch. ↑2 znamená, že tón ide o dva pražce vyššie (smerom k telu gitary), ↓1 o pražec nižšie. Veľké rímske číslice (I, IV, V) sú durové akordy, malé (ii, iii, vi) molové a ° znamená zmenšený.',
+
+  'Improvise over it →': 'Improvizuj nad ním →',
+
+  // ---- Pentatonika a cieľové tóny (pentatonic.html) ------------------------------
+  // Pri prvom výskyte je v zátvorke aj anglický termín. {scale} je napr. „A molová pentatonika“.
+  'Pentatonic & Target Notes · Triad Atlas': 'Pentatonika a cieľové tóny · Triad Atlas',
+  'The pentatonic scale on guitar: its five boxes and how they link up along the neck, with the notes of the chord that is playing lit up, so you can land on them while you improvise over a progression.':
+    'Pentatonika na gitare: jej päť boxov a ako na seba nadväzujú po celom hmatníku, a nad nimi rozsvietené tóny práve hraného akordu, aby si na nich pri improvizácii nad postupom vedel pristáť.',
+  'Improvising in a key': 'Improvizácia v tónine',
+  'Pentatonic & Target Notes': 'Pentatonika a cieľové tóny',
+  'To improvise with other musicians you need one scale and one idea. The scale is the pentatonic: five notes of the key that sound good over its chords. On the guitar it lies in five boxes that link up along the whole neck. The idea is target notes: the notes of the chord that is sounding right now. They light up on the neck. End your phrases on them and your solo follows the chords. Press Play for a backing of the progression and improvise along.':
+    'Na improvizáciu s inými muzikantmi potrebuješ jednu stupnicu a jeden nápad. Stupnica je pentatonika (pentatonic scale): päť tónov tóniny, ktoré znejú dobre nad jej akordmi. Na gitare leží v piatich boxoch (boxes, polohy), ktoré na seba nadväzujú po celom hmatníku. Nápad sú cieľové tóny (target notes): tóny akordu, ktorý práve znie. Na hmatníku sa rozsvietia. Konči na nich frázy a tvoje sólo pôjde s akordmi. Stlač Prehrať, zaznie sprievod postupu, a improvizuj k nemu.',
+  'Scale settings': 'Nastavenia stupnice',
+  'Chord notes': 'Tóny akordu',
+  'Box': 'Box',
+  'Box {n}': 'Box {n}',
+  'Whole neck': 'Celý hmatník',
+  'every box': 'všetky boxy',
+  'scale only': 'len stupnica',
+  'In the scale': 'V stupnici',
+  'pentatonic notes': 'tóny pentatoniky',
+  'All three': 'Všetky tri',
+  'also outside it': 'aj mimo nej',
+  'Minor pentatonic': 'Molová pentatonika',
+  'Major pentatonic': 'Durová pentatonika',
+  '{root} minor pentatonic': '{root} molová pentatonika',
+  '{root} major pentatonic': '{root} durová pentatonika',
+  'Minor blues': 'Molové blues',
+  'Chords of the progression': 'Akordy postupu',
+  'Target notes over {chord}: {notes}.': 'Cieľové tóny nad akordom {chord}: {notes}.',
+  'All three are in the {scale}.': 'Všetky tri sú v pentatonike.',
+  '{notes} is not in the {scale}, but it is in the key: {when}.': '{notes} nie je v pentatonike, ale patrí do tóniny: {when}.',
+  '{notes} are not in the {scale}, but they are in the key: {when}.': '{notes} nie sú v pentatonike, ale patria do tóniny: {when}.',
+  'shown with a dashed edge': 'na hmatníku majú čiarkovaný okraj',
+  'to see such notes, set Chord notes to All three': 'uvidíš ich, keď v Tónoch akordu zvolíš Všetky tri',
+  '{chord}: {notes}. Chord notes are off, so only the {scale} is shown.': '{chord}: {notes}. Tóny akordu sú vypnuté, preto vidíš len pentatoniku.',
+  'Next: {chord}': 'Ďalší: {chord}',
+  'The {scale} on the neck, {where}, with the notes of {chord}': 'Na hmatníku: {scale}, {where}, s tónmi akordu {chord}',
+  'box {n} at frets {list}': 'box {n} na pražcoch {list}',
+  'Red ring: the home note of the key ({note})': 'Červený krúžok: tónika, domovský tón ({note})',
+  'Dashed edge: a chord note that is not in the pentatonic': 'Čiarkovaný okraj: tón akordu, ktorý nie je v pentatonike',
+  'The home note ({note})': 'Tónika, domovský tón ({note})',
+  'The other notes of the pentatonic in the box': 'Ostatné tóny pentatoniky v boxe',
+  'The other notes of the pentatonic': 'Ostatné tóny pentatoniky',
+  'The pentatonic in the box': 'Pentatonika v boxe',
+  'The pentatonic': 'Pentatonika',
+  'The pentatonic outside the box': 'Pentatonika mimo boxu',
+  'Box {n}: frets {list}': 'Box {n}: pražce {list}',
+  'The same scale on a keyboard, two octaves from the home note, in the same colours as on the guitar. A nice fact: the five black keys on their own are a pentatonic too (G♭ major or E♭ minor).':
+    'Tá istá stupnica na klávesnici, dve oktávy od tóniky, v rovnakých farbách ako na gitare. Zaujímavosť: samotných päť čiernych klávesov je tiež pentatonika (G♭ dur alebo E♭ mol).',
+  'The {scale} on the piano': 'Na klavíri: {scale}',
+  'The five boxes of the {scale}': 'Päť boxov: {scale}',
+  '{scale}: {notes}. The same five notes as the {rel}, so its boxes are the same too: only the home note and the numbers differ.':
+    '{scale}: {notes}. Rovnakých päť tónov má aj {rel}, preto má aj rovnaké boxy: líši sa len tónika a čísla boxov.',
+  'Click a box to choose it and hear it up and down.': 'Klikni na box, vyberieš ho a zaznie hore a dole.',
+  'Box {n}, frets {list}: choose it and play it': 'Box {n}, pražce {list}: vybrať a prehrať',
+  'How to use it': 'Ako na to',
+  'The pentatonic scale is the key without the two notes that lie only one fret from a neighbour: the 4 and 7 in major, the 2 and ♭6 in minor. With no half steps left, it is hard to hit a note that sounds wrong over the chords of the key. That is why it is the usual first scale for improvising.':
+    'Pentatonika je tónina bez dvoch tónov, ktoré ležia len pražec od suseda: bez 4 a 7 v dure, bez 2 a ♭6 v mole. Keďže v nej nezostal žiadny poltón (half step), nad akordmi tóniny ťažko trafíš tón, ktorý znie zle. Preto je to zvyčajne prvá stupnica na improvizáciu.',
+  'One box first': 'Najprv jeden box',
+  'Play box 1 up and down with the metronome until your fingers know it. Any of its notes fits the chords of the key.':
+    'Hraj box 1 hore a dole s metronómom, kým ho prsty nevedia naspamäť. Každý jeho tón sa hodí k akordom tóniny.',
+  'Link the boxes': 'Prepoj boxy',
+  'The notes on the right edge of one box are the left edge of the next one. Slide along a string from box to box, and the five boxes become one neck.':
+    'Tóny na pravom okraji jedného boxu sú ľavým okrajom ďalšieho. Kĺž sa po strune z boxu do boxu a z piatich boxov bude jeden hmatník.',
+  'Play over the progression': 'Hraj nad postupom',
+  'Press Play and improvise inside one box. Short phrases with rests in between sound better than running up and down the scale.':
+    'Stlač Prehrať a improvizuj v jednom boxe. Krátke frázy s pauzami medzi nimi znejú lepšie než behanie po stupnici hore a dole.',
+  'Land on target notes': 'Pristávaj na cieľových tónoch',
+  'End a phrase on a lit note of the chord that is sounding. It works best right when the chord changes: land on its 3 (the note that makes it major or minor) or on its root.':
+    'Frázu ukonči na rozsvietenom tóne akordu, ktorý práve znie. Najlepšie to funguje presne pri zmene akordu: pristaň na jeho 3 (tón, ktorý z neho robí dur alebo mol) alebo na základnom tóne.',
+  'The chord shapes of this progression: Progressions →': 'Tvary akordov tohto postupu: Postupy →',
+  'Standard tuning (E A D G B e). The boxes are counted from the home note: box 1 starts on it on the low E string, and every box takes two notes on each string. After box 5 comes box 1 again, twelve frets higher. Capital numerals (I, IV, V) are major chords, small ones (ii, iii, vi) are minor and ° means diminished.':
+    'Štandardné ladenie (E A D G B e). Boxy sa počítajú od tóniky: box 1 na nej začína na hlbokej strune E a každý box má na každej strune dva tóny. Po boxe 5 prichádza znova box 1, o dvanásť pražcov vyššie. Veľké rímske číslice (I, IV, V) sú durové akordy, malé (ii, iii, vi) molové a ° znamená zmenšený. Tóny sú písané medzinárodne: B je slovenské H a B♭ je slovenské B.',
 
   // ---- Spoločné pre stránky o notovom zápise (key-signatures.html, melody-to-chords.html, notation.js) ----
   // Pri prvom výskyte je v zátvorke aj anglický termín, aby sa dal spárovať s anglickými zdrojmi.
