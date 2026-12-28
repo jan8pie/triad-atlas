@@ -1,7 +1,7 @@
 /* Triad Atlas: offline support and installable PWA caching.
    App files: network-first (updates arrive immediately when online), cached copy offline.
    Icons/images/fonts: cache-first with background refresh. */
-const CACHE = 'triad-atlas-v2';
+const CACHE = 'triad-atlas-v3';
 const CORE = [
   './',
   'index.html',
@@ -23,6 +23,7 @@ const CORE = [
   'ladicka.js',
   'aplikacia.js',
   'manifest.webmanifest',
+  'tuner.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
