@@ -45,6 +45,8 @@ window.TRIAD_SK = {
   'Name the key from the sharps or flats': 'Urči tóninu podľa krížikov a béčok',
   'Find the key of a song': 'Nájdi tóninu piesne',
   'Four questions, step by step': 'Štyri otázky, krok po kroku',
+  'Guitar tuner': 'Ladička na gitaru',
+  'Tune your guitar with the microphone': 'Nalaď gitaru cez mikrofón',
   'Pages': 'Stránky',
   'Copy link': 'Kopírovať odkaz',
   'Link copied': 'Odkaz skopírovaný',
@@ -776,5 +778,71 @@ window.TRIAD_SK = {
   'Little Waltz': 'Malý valčík',
   'Spring Dance': 'Jarný tanec',
   'Ode to Joy and Twinkle, Twinkle are old tunes free for everyone. Note names are international: B is the Slovak H and B♭ the Slovak B. Guitar music is written one octave higher than it sounds; the sound and the neck show the real guitar pitch.':
-    'Óda na radosť a Twinkle, Twinkle sú staré melódie voľné pre každého. Názvy tónov sú medzinárodné: B je slovenské H a B♭ slovenské B. Noty pre gitaru sa píšu o oktávu vyššie, než znejú; zvuk aj hmatník ukazujú skutočnú výšku tónu na gitare.'
+    'Óda na radosť a Twinkle, Twinkle sú staré melódie voľné pre každého. Názvy tónov sú medzinárodné: B je slovenské H a B♭ slovenské B. Noty pre gitaru sa píšu o oktávu vyššie, než znejú; zvuk aj hmatník ukazujú skutočnú výšku tónu na gitare.',
+
+  // ---- Ladička (tuner.html) -------------------------------------------------
+  'Guitar Tuner · Triad Atlas': 'Ladička na gitaru · Triad Atlas',
+  'Guitar tuner with automatic string detection, needle gauge and reference tones. Works right in your browser using the microphone.':
+    'Ladička na gitaru s automatickým rozpoznaním struny, ručičkovou stupnicou a referenčnými tónmi. Funguje priamo v prehliadači cez mikrofón.',
+  'Tuning tool': 'Pomôcka na ladenie',
+  'Guitar Tuner': 'Ladička na gitaru',
+  'Tune your guitar right in the browser using your microphone. The tuner automatically detects which string you pluck, or you can lock a single string and play its reference tone.':
+    'Nalaď si gitaru priamo v prehliadači cez mikrofón. Ladička automaticky rozpozná, na ktorú strunu brnkneš, alebo si môžeš jednu strunu zamknúť a prehrať jej referenčný tón.',
+  'Pitch gauge': 'Ukazovateľ ladenia',
+  'Microphone level': 'Úroveň mikrofónu',
+  'Microphone input level': 'Úroveň vstupu z mikrofónu',
+  'Microphone active': 'Mikrofón aktívny',
+  'Microphone off': 'Mikrofón vypnutý',
+  'Needle gauge showing deviation in cents': 'Ručičková stupnica odchýlky v centoch',
+  'Ready to tune': 'Pripravené na ladenie',
+  'Listening to microphone…': 'Počúvam mikrofón…',
+  'Press “Start tuner”': 'Stlač „Spustiť ladičku“',
+  'Start tuner': 'Spustiť ladičku',
+  'Stop microphone': 'Zastaviť mikrofón',
+  'Tuning settings': 'Nastavenia ladenia',
+  'Tuning': 'Ladenie',
+  'Select guitar tuning': 'Výber ladenia gitary',
+  'Standard': 'Štandardné',
+  'Drop D': 'Drop D',
+  'Half step down': 'Poltón nižšie',
+  'Strings': 'Struny',
+  'Guitar strings': 'Struny gitary',
+  'Automatic string detection': 'Automatické rozpoznanie struny',
+  'Locked: string {n} ({note})': 'Zamknuté: {n}. struna ({note})',
+  'Manual string selection': 'Ručný výber struny',
+  'Play tone': 'Prehrať tón',
+  'Play reference tone': 'Prehrať referenčný tón',
+  'After starting, pluck one string at a time. If a string is very out of tune, tap its name above to lock it.':
+    'Po spustení brnkni na jednu strunu. Ak je struna veľmi rozladená, ťukni na jej názov vyššie a zamkni ju.',
+  'Microphone audio is processed locally in your browser and never leaves your device. Works over HTTPS or localhost. Flat notes use international symbols (E♭, A♭, D♭, G♭, B♭).':
+    'Zvuk z mikrofónu sa spracúva lokálne priamo v prehliadači a nikam sa neodosiela. Funguje na HTTPS alebo localhost. Tóny sú písané medzinárodne (B je slovenské H, B♭ je slovenské B).',
+  '6th string (Drop D)': '6. struna (Drop D)',
+  '6th string (low {note})': '6. struna (hrubé {note})',
+  '5th string ({note})': '5. struna ({note})',
+  '4th string ({note})': '4. struna ({note})',
+  '3rd string ({note})': '3. struna ({note})',
+  '2nd string (B)': '2. struna (B / H)',
+  '2nd string ({note})': '2. struna ({note})',
+  '1st string (high {note})': '1. struna (tenké {note})',
+  'In tune ✓': 'Naladené ✓',
+  'Tune up ↑ (flat)': 'Utiahni ↑ (nízko)',
+  'Tune down ↓ (sharp)': 'Povoľ ↓ (vysoko)',
+  'Pluck string {n}': 'Brnkni na {n}. strunu',
+  'Pluck any string': 'Brnkni na strunu',
+  '— ct • target {hz} Hz': '— ct • cieľ {hz} Hz',
+  '{cents} • {hz} Hz / target {target} Hz': '{cents} • {hz} Hz / cieľ {target} Hz',
+  'The browser only allows microphone access on a secure page (HTTPS) or localhost. Opening the file directly from disk blocks the microphone.':
+    'Prehliadač povoľuje mikrofón iba na zabezpečenej stránke (HTTPS) alebo na localhost. Pri otvorení súboru priamo z disku mikrofón nefunguje.',
+  'This browser does not support microphone access. Try a recent Chrome, Safari or Firefox.':
+    'Tento prehliadač nepodporuje prístup k mikrofónu. Skús novší Chrome, Safari alebo Firefox.',
+  'This browser does not support the Web Audio API.':
+    'Tento prehliadač nepodporuje Web Audio API.',
+  'Microphone access was denied. Allow the microphone in your browser site settings (the lock icon in the address bar) and try again.':
+    'Prístup k mikrofónu bol zamietnutý. Povoľ mikrofón v nastaveniach stránky (ikona zámku v adresnom riadku) a skús znova.',
+  'No microphone was found. Check that a working microphone is connected to your device.':
+    'Nenašiel sa žiadny mikrofón. Skontroluj, či má zariadenie pripojený a funkčný mikrofón.',
+  'Could not start the microphone: {msg}.': 'Nepodarilo sa spustiť mikrofón: {msg}.',
+  'unknown error': 'neznáma chyba',
+  'This browser does not support audio playback.':
+    'Tento prehliadač nepodporuje prehrávanie zvuku.'
 };

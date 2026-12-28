@@ -25,7 +25,8 @@
     ] },
     { label: 'Practice', pages: [
       { href: 'key-signatures.html?mode=practice', label: 'Key signature quiz', note: 'Name the key from the sharps or flats' },
-      { href: 'melody-to-chords.html?mode=practice', label: 'Find the key of a song', note: 'Four questions, step by step' }
+      { href: 'melody-to-chords.html?mode=practice', label: 'Find the key of a song', note: 'Four questions, step by step' },
+      { href: 'tuner.html', label: 'Guitar tuner', note: 'Tune your guitar with the microphone' }
     ] }
   ];
   const SITE_NAME = 'Triad Atlas';

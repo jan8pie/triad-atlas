@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guitar Tuner · Triad Atlas</title>
+<meta name="description" content="Guitar tuner with automatic string detection, needle gauge and reference tones. Works right in your browser using the microphone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%23211915'/%3E%3Cpath d='M7 20.5 14 13l7-5.5' fill='none' stroke='%23BDB4A3' stroke-width='1.6'/%3E%3Ccircle cx='7' cy='20.5' r='3.6' fill='%23FF3B3B'/%3E%3Ccircle cx='14' cy='13' r='3.6' fill='%23F4ECDA'/%3E%3Ccircle cx='21' cy='7.5' r='3.6' fill='%23F4ECDA'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- site.css = the shared look (colours, fonts, buttons, chord boxes). lang-sk.js = all Slovak texts. site.js = the top menu, the EN/SK switch and the light/dark button. -->
+<link rel="stylesheet" href="site.css">
+<script src="lang-sk.js"></script>
+<script src="site.js"></script>
+<style>
+/* Only this page: guitar tuner gauge, microphone meter, string selector and light/dark status colours. */
+:root{
+  --t-ok:#15803D; --t-ok-arc:#22A055; --t-ok-bg:rgba(21,128,61,.11); --t-ok-glow:rgba(21,128,61,.22);
+  --t-low:#B45309; --t-low-bg:rgba(180,83,9,.11); --t-low-glow:rgba(180,83,9,.20);
+  --t-high:#C81E3A; --t-high-bg:rgba(200,30,58,.10); --t-high-glow:rgba(200,30,58,.20);
+  --t-arc-bg:#E2DACB; --t-tick:#B5AA99; --t-tick-major:#675E53;
+  --t-needle:#1C1713; --t-pivot-bg:#FFFDF9; --t-ok-ink:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --t-ok:#4CC764; --t-ok-arc:#4CC764; --t-ok-bg:rgba(76,199,100,.14); --t-ok-glow:rgba(76,199,100,.26);
+    --t-low:#F5C93B; --t-low-bg:rgba(245,201,59,.14); --t-low-glow:rgba(245,201,59,.22);
+    --t-high:#FF5C5C; --t-high-bg:rgba(255,59,59,.14); --t-high-glow:rgba(255,59,59,.24);
+    --t-arc-bg:#352D26; --t-tick:#594D43; --t-tick-major:#A79D8E;
+    --t-needle:#EFE8DC; --t-pivot-bg:#1D1916; --t-ok-ink:#06201D;
+  }
+}
+:root[data-theme="dark"]{
+  --t-ok:#4CC764; --t-ok-arc:#4CC764; --t-ok-bg:rgba(76,199,100,.14); --t-ok-glow:rgba(76,199,100,.26);
+  --t-low:#F5C93B; --t-low-bg:rgba(245,201,59,.14); --t-low-glow:rgba(245,201,59,.22);
+  --t-high:#FF5C5C; --t-high-bg:rgba(255,59,59,.14); --t-high-glow:rgba(255,59,59,.24);
+  --t-arc-bg:#352D26; --t-tick:#594D43; --t-tick-major:#A79D8E;
+  --t-needle:#EFE8DC; --t-pivot-bg:#1D1916; --t-ok-ink:#06201D;
+}
+
+.skryte-blok{display:none!important}
+
+.stavova-sprava{
+  background:var(--t-high-bg); border:1px solid color-mix(in srgb, var(--t-high) 45%, transparent);
+  color:var(--t-high); padding:12px 16px; border-radius:14px; font-size:14.5px; line-height:1.45; font-weight:500;
+}
+
+.tuner-grid{
+  display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:20px; align-items:start;
+}
+
+/* Gauge card */
+.tuner-card{
+  --akcent-stavu:var(--muted); --ziara-stavu:transparent;
+  align-items:center; justify-items:center; gap:14px; padding:20px 22px 24px;
+  transition:border-color .25s ease, box-shadow .25s ease;
+}
+.tuner-card[data-stav="naladene"]{
+  --akcent-stavu:var(--t-ok); --ziara-stavu:var(--t-ok-glow);
+  border-color:color-mix(in srgb, var(--t-ok) 55%, transparent);
+  box-shadow:var(--shadow), 0 0 28px -12px var(--t-ok-glow);
+}
+.tuner-card[data-stav="nizko"]{
+  --akcent-stavu:var(--t-low); --ziara-stavu:var(--t-low-glow);
+  border-color:color-mix(in srgb, var(--t-low) 45%, transparent);
+}
+.tuner-card[data-stav="vysoko"]{
+  --akcent-stavu:var(--t-high); --ziara-stavu:var(--t-high-glow);
+  border-color:color-mix(in srgb, var(--t-high) 45%, transparent);
+}
+
+.tuner-top{
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.uroven-indikator{
+  width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:8px 12px; border-radius:999px; background:var(--chip); border:1px solid var(--line);
+}
+.uroven-left{display:flex; align-items:center; gap:8px; min-width:0}
+.uroven-bodka{
+  width:9px; height:9px; border-radius:50%; flex:none;
+  background:color-mix(in srgb, var(--muted) 55%, transparent);
+  transition:background-color .2s ease, box-shadow .2s ease;
+}
+.uroven-indikator.aktivny .uroven-bodka{
+  background:var(--t-ok); box-shadow:0 0 8px var(--t-ok-glow);
+}
+.uroven-stav{
+  font:600 11.5px/1.2 var(--font-mono); letter-spacing:.04em; color:var(--muted);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.uroven-indikator.aktivny .uroven-stav{color:var(--ink)}
+.uroven-pruh-obal{
+  width:72px; height:6px; border-radius:999px; flex:none;
+  background:color-mix(in srgb, var(--ink) 12%, transparent); overflow:hidden;
+}
+.uroven-pruh{
+  width:0%; height:100%; border-radius:999px;
+  background:linear-gradient(90deg, var(--t-ok-arc), var(--t-low));
+  transition:width .08s linear;
+}
+
+.stupnica-obal{width:100%; max-width:360px; margin-top:4px}
+.stupnica-svg{display:block; width:100%; height:auto; overflow:visible}
+.obluk-zaklad{fill:none; stroke:var(--t-arc-bg); stroke-width:10; stroke-linecap:round}
+.obluk-stred{
+  fill:none; stroke:var(--t-ok-arc); stroke-width:11; stroke-linecap:round;
+  opacity:.82; transition:opacity .2s ease, filter .2s ease;
+}
+.tuner-card[data-stav="naladene"] .obluk-stred{
+  opacity:1; filter:drop-shadow(0 0 7px var(--t-ok-glow));
+}
+.dielik{stroke:var(--t-tick); stroke-width:2; stroke-linecap:round}
+.dielik-hlavny{stroke:var(--t-tick-major); stroke-width:2.6}
+.dielik-stred{stroke:var(--t-ok-arc); stroke-width:3.2}
+.dielik-popis{
+  fill:var(--muted); font:600 11px var(--font-mono); text-anchor:middle; font-variant-numeric:tabular-nums;
+}
+.dielik-popis-stred{fill:var(--t-ok)}
+.rucicka-skupina{transform-origin:160px 165px; transform:rotate(0deg); will-change:transform}
+.rucicka-ciara{
+  stroke:var(--t-needle); stroke-width:4.5; stroke-linecap:round;
+  transition:stroke .2s ease, opacity .25s ease;
+}
+.tuner-card[data-stav="necinnost"] .rucicka-ciara{opacity:.3}
+.tuner-card[data-stav="naladene"] .rucicka-ciara{stroke:var(--t-ok)}
+.stred-vonkajsi{fill:var(--t-pivot-bg); stroke:var(--akcent-stavu); stroke-width:3; transition:stroke .2s ease}
+.stred-vnutorny{fill:var(--akcent-stavu); transition:fill .2s ease}
+
+.vysledok{
+  text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px;
+  transition:opacity .25s ease;
+}
+.vysledok.slabne{opacity:.58}
+.zisteny-ton{
+  font:700 clamp(50px,8vw,68px)/1 var(--font-display); letter-spacing:-.04em;
+  color:var(--akcent-stavu); font-variant-numeric:tabular-nums;
+  transition:color .2s ease; min-height:1em;
+}
+.popis-struny{font-size:15.5px; color:var(--ink); font-weight:600}
+.stav-text{
+  font-size:16.5px; font-weight:700; color:var(--akcent-stavu);
+  min-height:1.35em; margin-top:2px; transition:color .2s ease;
+}
+.cisla{
+  margin-top:6px; font:500 13px/1.3 var(--font-mono); color:var(--muted); font-variant-numeric:tabular-nums;
+  padding:6px 14px; border-radius:999px; background:var(--chip); border:1px solid var(--line);
+}
+
+.tuner-mic-btn{
+  width:100%; max-width:360px; min-height:50px; margin-top:4px;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  font-size:15.5px; font-weight:700; border-radius:12px;
+  background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent);
+  transition:filter .15s ease, background-color .15s ease, color .15s ease, border-color .15s ease, transform .08s ease;
+}
+.tuner-mic-btn:hover{filter:brightness(1.08); background:var(--accent); color:var(--accent-ink)}
+.tuner-mic-btn:active{transform:scale(.985)}
+.tuner-mic-btn svg{width:18px; height:18px; flex:none}
+.tuner-mic-btn .ico-stop{display:none}
+.tuner-mic-btn.bezi .ico-mic{display:none}
+.tuner-mic-btn.bezi .ico-stop{display:block}
+.tuner-mic-btn.bezi{
+  background:var(--t-high-bg); color:var(--t-high);
+  border-color:color-mix(in srgb, var(--t-high) 55%, transparent);
+}
+.tuner-mic-btn.bezi:hover{
+  background:var(--t-high); color:#FFFFFF; border-color:var(--t-high); filter:none;
+}
+
+/* Side panel */
+.tuner-side{gap:22px; align-content:start}
+.tuner-side .grp{display:block}
+.tuner-tuning .chip{min-width:0; padding:7px 8px}
+
+.rezim-riadok{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;
+}
+.rezim-popis{
+  flex:1; font-size:12.5px; color:var(--muted); text-align:center;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tlacidlo-mala{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:38px; padding:0 12px; border-radius:10px;
+  border:1px solid var(--btn-line); background:var(--btn); color:var(--ink);
+  font-size:13px; font-weight:600; cursor:pointer; flex:none;
+  box-shadow:0 1px 0 var(--btn-line);
+  transition:background-color .15s ease, border-color .15s ease, color .15s ease, transform .08s ease;
+}
+.tlacidlo-mala:hover{border-color:var(--accent)}
+.tlacidlo-mala:active{transform:translateY(1px); box-shadow:none}
+.tlacidlo-mala svg{width:15px; height:15px; flex:none}
+
+.bodka-auto{
+  width:8px; height:8px; border-radius:50%;
+  background:color-mix(in srgb, var(--muted) 55%, transparent);
+}
+#tlacidlo-auto.aktivne{
+  background:var(--glow); border-color:var(--accent); color:var(--accent); box-shadow:none;
+}
+#tlacidlo-auto.aktivne .bodka-auto{background:var(--accent)}
+
+#tlacidlo-ton.hraje{
+  background:var(--t-ok-bg); border-color:color-mix(in srgb, var(--t-ok) 55%, transparent); color:var(--t-ok);
+}
+
+.mriezka-strun{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px}
+.tlacidlo-struna{
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+  min-height:82px; padding:10px 4px 9px; border-radius:12px;
+  border:1px solid var(--btn-line); background:var(--btn); color:var(--ink);
+  cursor:pointer; box-shadow:0 1px 0 var(--btn-line);
+  transition:border-color .18s ease, background-color .18s ease, transform .08s ease, box-shadow .18s ease;
+}
+.tlacidlo-struna:hover{border-color:var(--accent)}
+.tlacidlo-struna:active{transform:scale(.96); box-shadow:none}
+.struna-cislo{font:600 11px/1.2 var(--font-mono); color:var(--muted)}
+.struna-ciara{
+  width:24px; border-radius:999px; background:color-mix(in srgb, var(--muted) 65%, transparent);
+  margin:5px 0; transition:background-color .18s ease;
+}
+.struna-ton{font:700 17px/1.1 var(--font-display); letter-spacing:-.02em}
+.struna-fajka{
+  position:absolute; top:4px; right:4px; width:16px; height:16px; border-radius:50%;
+  background:var(--t-ok-arc); color:var(--t-ok-ink); font:700 10px/1 var(--font-mono);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; transform:scale(.6); transition:opacity .2s ease, transform .2s ease;
+}
+.tlacidlo-struna.naladena .struna-fajka{opacity:1; transform:scale(1)}
+.tlacidlo-struna.naladena{border-color:color-mix(in srgb, var(--t-ok) 50%, transparent)}
+.tlacidlo-struna.aktualna{
+  border-color:var(--ink); background:var(--chip);
+}
+.tlacidlo-struna.aktualna .struna-ciara{background:var(--ink)}
+.tlacidlo-struna.zamknuta{
+  border-color:var(--accent); background:var(--glow);
+  box-shadow:0 0 0 1px var(--accent);
+}
+.tlacidlo-struna.zamknuta .struna-ciara{background:var(--accent)}
+.tlacidlo-struna.zamknuta .struna-ton{color:var(--accent)}
+
+.tip{
+  margin:14px 0 0; font-size:13px; color:var(--muted); line-height:1.45; text-wrap:pretty;
+}
+
+@media (max-width:860px){
+  .tuner-grid{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .tuner-card{padding:16px 14px 20px}
+  .mriezka-strun{gap:6px}
+  .tlacidlo-struna{min-height:74px; padding:9px 2px 8px}
+  .rezim-popis{display:none}
+}
+</style>
+</head>
+<body>
+
+<main class="sheet">
+  <header class="hero">
+    <p class="eyebrow">Tuning tool</p>
+    <h1>Guitar Tuner</h1>
+    <p class="intro">Tune your guitar right in the browser using your microphone. The tuner automatically detects which string you pluck, or you can lock a single string and play its reference tone.</p>
+  </header>
+
+  <div class="stavova-sprava skryte-blok" id="stavova-sprava" role="alert"></div>
+
+  <div class="tuner-grid">
+    <section class="panel tuner-card" id="karta-stupnica" data-stav="necinnost" aria-label="Pitch gauge" aria-live="polite">
+      <div class="tuner-top">
+        <div class="uroven-indikator" id="uroven-indikator" aria-label="Microphone level">
+          <div class="uroven-left">
+            <span class="uroven-bodka" id="uroven-bodka"></span>
+            <span class="uroven-stav" id="uroven-stav">Microphone off</span>
+          </div>
+          <div class="uroven-pruh-obal" aria-hidden="true">
+            <div class="uroven-pruh" id="uroven-pruh"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stupnica-obal">
+        <svg class="stupnica-svg" viewBox="0 0 320 190" role="img" aria-label="Needle gauge showing deviation in cents">
+          <path class="obluk-zaklad" d="M 49.4 113.4 A 122 122 0 0 1 270.6 113.4" />
+          <path class="obluk-stred" d="M 146.2 43.8 A 122 122 0 0 1 173.8 43.8" />
+          <g id="stupnica-dieliky"></g>
+          <g id="stupnica-rucicka" class="rucicka-skupina">
+            <line class="rucicka-ciara" x1="160" y1="165" x2="160" y2="54" />
+          </g>
+          <circle class="stred-vonkajsi" cx="160" cy="165" r="11" />
+          <circle class="stred-vnutorny" cx="160" cy="165" r="5.5" />
+        </svg>
+      </div>
+
+      <div class="vysledok" id="vysledok">
+        <div class="zisteny-ton" id="zisteny-ton">—</div>
+        <div class="popis-struny" id="popis-struny">Ready to tune</div>
+        <div class="stav-text" id="stav-text">Press “Start tuner”</div>
+        <div class="cisla" id="cisla">0 ct • — Hz</div>
+      </div>
+
+      <button type="button" class="btn main tuner-mic-btn" id="tlacidlo-mikrofon" aria-pressed="false">
+        <svg class="ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" x2="12" y1="19" y2="22"/>
+        </svg>
+        <svg class="ico-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+        </svg>
+        <span id="tlacidlo-mikrofon-text">Start tuner</span>
+      </button>
+    </section>
+
+    <aside class="panel tuner-side" aria-label="Tuning settings">
+      <div class="grp">
+        <h2 class="lab">Tuning</h2>
+        <div class="seg tuner-tuning" id="vyber-ladenia" role="group" aria-label="Select guitar tuning">
+          <button type="button" class="chip" data-tuning="standard" aria-pressed="true">Standard<small>E A D G B E</small></button>
+          <button type="button" class="chip" data-tuning="drop_d" aria-pressed="false">Drop D<small>D A D G B E</small></button>
+          <button type="button" class="chip" data-tuning="eb" aria-pressed="false">Half step down<small>E♭ A♭ D♭ G♭ B♭ E♭</small></button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <h2 class="lab">Strings</h2>
+        <div class="rezim-riadok">
+          <button type="button" class="tlacidlo-mala aktivne" id="tlacidlo-auto" aria-pressed="true">
+            <span class="bodka-auto" aria-hidden="true"></span>
+            AUTO
+          </button>
+          <span class="rezim-popis" id="rezim-popis">Automatic string detection</span>
+          <button type="button" class="tlacidlo-mala" id="tlacidlo-ton">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span>Play tone</span>
+          </button>
+        </div>
+
+        <div class="mriezka-strun" id="mriezka-strun" role="group" aria-label="Guitar strings">
+          <!-- String buttons 6..1 generated by aplikacia.js -->
+        </div>
+
+        <p class="tip">After starting, pluck one string at a time. If a string is very out of tune, tap its name above to lock it.</p>
+      </div>
+    </aside>
+  </div>
+
+  <p class="foot">Microphone audio is processed locally in your browser and never leaves your device. Works over HTTPS or localhost. Flat notes use international symbols (E♭, A♭, D♭, G♭, B♭).</p>
+</main>
+
+<script src="ladicka.js"></script>
+<script src="aplikacia.js"></script>
+</body>
+</html>
