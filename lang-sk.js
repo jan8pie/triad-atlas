@@ -48,6 +48,7 @@ window.TRIAD_SK = {
   'Guitar tuner': 'Ladička na gitaru',
   'Tune your guitar with the microphone': 'Nalaď gitaru cez mikrofón',
   'Pages': 'Stránky',
+  'Back to Triad Atlas': 'Späť na Triad Atlas',
   'Copy link': 'Kopírovať odkaz',
   'Link copied': 'Odkaz skopírovaný',
   'Language': 'Jazyk',
@@ -786,6 +787,7 @@ window.TRIAD_SK = {
   'Guitar tuner with automatic string detection, needle gauge and reference tones. Works right in your browser using the microphone.':
     'Ladička na gitaru s automatickým rozpoznaním struny, ručičkovou stupnicou a referenčnými tónmi. Funguje priamo v prehliadači cez mikrofón.',
   'Tuning tool': 'Pomôcka na ladenie',
+  'About the tuner': 'O ladičke',
   'Guitar Tuner': 'Ladička na gitaru',
   'Tune your guitar right in the browser using your microphone. The tuner automatically detects which string you pluck, or you can lock a single string and play its reference tone.':
     'Nalaď si gitaru priamo v prehliadači cez mikrofón. Ladička automaticky rozpozná, na ktorú strunu brnkneš, alebo si môžeš jednu strunu zamknúť a prehrať jej referenčný tón.',

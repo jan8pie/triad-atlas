@@ -182,23 +182,33 @@
   const ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>';
 
   const CARET = '<svg class="caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const BACK_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4.5m0 0 5-5m-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function buildBar() {
-    // the page open now: its file name, and ?mode= (practice pages share a file with their reference page)
-    const here = location.pathname.split('/').pop() || 'index.html', mode = new URLSearchParams(location.search).get('mode') || '';
-    const isHere = p => {
-      const [path, query] = (p.href === './' ? 'index.html' : p.href).split('?');
-      return path === here && (new URLSearchParams(query || '').get('mode') || '') === mode;
-    };
-    const groups = MENU.map((g, i) => {
-      const on = g.pages.some(isHere);
-      const links = g.pages.map(p => `<a href="${p.href}"${isHere(p) ? ' aria-current="page"' : ''}><b>${T(p.label)}</b><small>${T(p.note)}</small></a>`).join('');
-      return `<div class="nav-grp${on ? ' on' : ''}"><button type="button" class="nav-btn" aria-expanded="false" aria-controls="nav-m${i}">`
-        + `${T(g.label)}${CARET}</button><div class="nav-menu" id="nav-m${i}" hidden>${links}</div></div>`;
-    }).join('');
+    const isBack = document.body.dataset.bar === 'back';
+    let leftHTML = '';
+    if (isBack) {
+      const title = T(document.body.dataset.barTitle || SITE_NAME);
+      leftHTML = `<a class="bar-back" href="./" aria-label="${T('Back to Triad Atlas')}" title="${T('Back to Triad Atlas')}">${BACK_ICON}</a>`
+        + `<h1 class="bar-title">${title}</h1>`;
+    } else {
+      // the page open now: its file name, and ?mode= (practice pages share a file with their reference page)
+      const here = location.pathname.split('/').pop() || 'index.html', mode = new URLSearchParams(location.search).get('mode') || '';
+      const isHere = p => {
+        const [path, query] = (p.href === './' ? 'index.html' : p.href).split('?');
+        return path === here && (new URLSearchParams(query || '').get('mode') || '') === mode;
+      };
+      const groups = MENU.map((g, i) => {
+        const on = g.pages.some(isHere);
+        const links = g.pages.map(p => `<a href="${p.href}"${isHere(p) ? ' aria-current="page"' : ''}><b>${T(p.label)}</b><small>${T(p.note)}</small></a>`).join('');
+        return `<div class="nav-grp${on ? ' on' : ''}"><button type="button" class="nav-btn" aria-expanded="false" aria-controls="nav-m${i}">`
+          + `${T(g.label)}${CARET}</button><div class="nav-menu" id="nav-m${i}" hidden>${links}</div></div>`;
+      }).join('');
+      leftHTML = `<a class="brand" href="./">${LOGO}${SITE_NAME}</a>`
+        + `<nav class="nav" aria-label="${T('Pages')}">${groups}</nav>`;
+    }
     document.body.insertAdjacentHTML('afterbegin',
-      `<header class="bar"><div class="bar-in"><a class="brand" href="./">${LOGO}${SITE_NAME}</a>`
-      + `<nav class="nav" aria-label="${T('Pages')}">${groups}</nav>`
+      `<header class="bar"><div class="bar-in">${leftHTML}`
       + `<div class="lang" role="group" aria-label="${T('Language')}">`
       + LANGS.map(l => `<button type="button" data-lang="${l.code}" lang="${l.code}" title="${l.name}" aria-label="${l.name}" aria-pressed="${l.code === lang}">${l.label}</button>`).join('')
       + `</div><button type="button" class="theme-btn" id="theme-btn" aria-label="${T('Switch between light and dark colours')}" title="${T('Light / dark')}">${ICON}</button></div></header>`);
@@ -222,6 +232,7 @@
   // The arrow keys move through the pages of an open list.
   function watchMenu() {
     const nav = document.querySelector('.nav');
+    if (!nav) return;
     const btns = [...nav.querySelectorAll('.nav-btn')];
     const menuOf = b => document.getElementById(b.getAttribute('aria-controls'));
     const open = (b, yes) => { b.setAttribute('aria-expanded', String(yes)); menuOf(b).hidden = !yes; };

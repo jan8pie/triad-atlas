@@ -1,7 +1,7 @@
 /* Triad Atlas: offline support and installable PWA caching.
    App files: network-first (updates arrive immediately when online), cached copy offline.
    Icons/images/fonts: cache-first with background refresh. */
-const CACHE = 'triad-atlas-v1';
+const CACHE = 'triad-atlas-v2';
 const CORE = [
   './',
   'index.html',
