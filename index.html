@@ -63,6 +63,8 @@
 .i0{fill:var(--inv0)} .i1{fill:var(--inv1)} .i2{fill:var(--inv2)}
 .l0{stroke:var(--inv0)} .l1{stroke:var(--inv1)} .l2{stroke:var(--inv2)}
 .scl{fill:var(--scale)} .tri{fill:var(--tri)}
+a.btn{display:inline-flex; align-items:center; text-decoration:none}
+.hero-links{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
 
 @media (max-width:640px){
   .roots{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -79,6 +81,7 @@
     <p class="eyebrow">Fretboard map</p>
     <h1>Triad Atlas</h1>
     <p class="intro">Pick a chord, one or more sets of neighbouring strings and an inversion. The top fretboard shows the triad shapes. The bottom one shows the scale they come from, with the triad notes lifted out of it. Press Play to hear the selected shape.</p>
+    <div class="hero-links"><a class="btn" href="tuner.html">Guitar tuner →</a></div>
   </header>
 
   <div class="panel">

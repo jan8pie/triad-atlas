@@ -781,6 +781,7 @@ window.TRIAD_SK = {
     'Óda na radosť a Twinkle, Twinkle sú staré melódie voľné pre každého. Názvy tónov sú medzinárodné: B je slovenské H a B♭ slovenské B. Noty pre gitaru sa píšu o oktávu vyššie, než znejú; zvuk aj hmatník ukazujú skutočnú výšku tónu na gitare.',
 
   // ---- Ladička (tuner.html) -------------------------------------------------
+  'Guitar tuner →': 'Ladička na gitaru →',
   'Guitar Tuner · Triad Atlas': 'Ladička na gitaru · Triad Atlas',
   'Guitar tuner with automatic string detection, needle gauge and reference tones. Works right in your browser using the microphone.':
     'Ladička na gitaru s automatickým rozpoznaním struny, ručičkovou stupnicou a referenčnými tónmi. Funguje priamo v prehliadači cez mikrofón.',
